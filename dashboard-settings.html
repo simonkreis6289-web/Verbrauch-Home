@@ -7,44 +7,95 @@
   <link rel="icon" href="icon-192.png">
   <script src="dashboard/theme.js"></script>
   <link rel="stylesheet" href="dashboard/dashboard.css?v=3">
+  <link rel="stylesheet" href="dashboard/calendar.css?v=37">
+  <link rel="stylesheet" href="dashboard/settings-page.css?v=38">
   <script defer src="dashboard/load-data.js" data-module="./settings.js?v=8" data-status="settings-status"></script>
-<link rel="stylesheet" href="dashboard/calendar.css?v=37"><script defer src="dashboard/calendar.js?v=37"></script></head>
-<body>
-  <header class="topbar">
-    <a class="brand" href="dashboard.html?tv=24"><span aria-hidden="true">⌂</span> Verbrauch Zuhause</a>
-    <a class="settings-link" href="dashboard.html?tv=24">Zum Dashboard</a>
+  <script defer src="dashboard/calendar.js?v=38"></script>
+</head>
+<body class="settings-page">
+  <header class="topbar settings-topbar">
+    <a class="brand" href="dashboard.html?tv=38"><span aria-hidden="true">⌂</span> Verbrauch Zuhause</a>
+    <a class="settings-link" href="dashboard.html?tv=38">← Zum Dashboard</a>
   </header>
   <main class="dashboard-settings">
-    <h1>Dashboard-Einstellungen</h1>
-    <section class="panel household-settings" aria-labelledby="household-settings-title">
-      <h2 id="household-settings-title">Haushalt für das Dashboard</h2>
-      <p>Übernimm den Eintrag „Aktiver Haushalt“ aus den Firebase-Einstellungen der App. Die Auswahl wird auf diesem Gerät gespeichert.</p>
-      <form id="dashboard-household-form">
-        <label for="dashboard-household">Haushalts-ID</label>
-        <input id="dashboard-household" type="text" required autocomplete="off" autocapitalize="none" spellcheck="false">
-        <button class="settings-link" type="submit">Haushalt speichern</button>
-        <p id="dashboard-household-status" role="status"></p>
-      </form>
+    <div class="settings-intro">
+      <div><span class="settings-eyebrow">DASHBOARD · EINSTELLUNGEN</span><h1>Dein Dashboard</h1><p>Anzeige und Kalender für dieses Gerät einrichten.</p></div>
+      <span class="settings-badge">Geräteeinstellungen</span>
+    </div>
+    <div class="settings-grid">
+      <section class="panel settings-card household-settings" aria-labelledby="household-settings-title">
+        <div class="settings-card-heading"><span class="settings-icon" aria-hidden="true">⌂</span><div><h2 id="household-settings-title">Haushalt</h2><p>Mit der App verbinden</p></div></div>
+        <form id="dashboard-household-form">
+          <label class="field" for="dashboard-household">Haushalts-ID<input id="dashboard-household" type="text" required autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+          <p class="field-hint">Den aktiven Haushalt aus den Firebase-Einstellungen der App übernehmen.</p>
+          <button class="settings-primary" type="submit">Haushalt speichern</button>
+          <p id="dashboard-household-status" class="settings-message" role="status"></p>
+        </form>
+      </section>
+      <section class="panel settings-card" aria-labelledby="vehicle-settings-title">
+        <div class="settings-card-heading"><span class="settings-icon" aria-hidden="true">🚘</span><div><h2 id="vehicle-settings-title">Fahrzeuge</h2><p>Auf diesem Gerät anzeigen</p></div></div>
+        <div id="vehicle-settings" class="vehicle-settings" role="group" aria-labelledby="vehicle-settings-title"></div>
+        <p id="settings-status" class="settings-message" role="status">Fahrzeuge werden geladen …</p>
+        <p class="field-hint">Die Fahrzeugauswahl wird sofort gespeichert.</p>
+      </section>
+    </div>
+    <section id="calendar-settings" aria-labelledby="calendar-settings-title">
+      <div class="settings-section-heading"><div><span class="settings-eyebrow">KALENDER</span><h2 id="calendar-settings-title">Termine &amp; Kalender</h2><p>Anzeige lokal einstellen, Kalender zentral verwalten.</p></div></div>
+      <p id="calendar-status" class="settings-message calendar-message" role="status" aria-live="polite"></p>
+      <div class="settings-grid calendar-settings-grid">
+        <section class="panel settings-card" aria-labelledby="calendar-device-title">
+          <div class="settings-card-heading"><span class="settings-icon" aria-hidden="true">▦</span><div><h3 id="calendar-device-title">Anzeige auf diesem Gerät</h3><p>Individuell je Browser</p></div></div>
+          <form id="calendar-device">
+            <label class="settings-toggle"><input name="enabled" type="checkbox"><span><strong>Kalender anzeigen</strong><small>Kalenderkachel im Dashboard aktivieren</small></span></label>
+            <fieldset><legend>Verbindung</legend>
+              <label class="field">Worker-URL<input name="endpoint" type="url" placeholder="https://verbrauch-kalender.…workers.dev"></label>
+              <label class="field">Leseschlüssel<input name="token" type="password" autocomplete="off"></label>
+            </fieldset>
+            <fieldset><legend>Sichtbare Kalender</legend>
+              <div id="calendar-selection" class="settings-options" role="group" aria-label="Sichtbare Kalender"></div>
+              <p class="field-hint">Nach erfolgreicher Verbindung werden die verfügbaren Kalender hier angezeigt.</p>
+            </fieldset>
+            <fieldset><legend>Darstellung</legend>
+              <label class="field">Ansicht<select name="mode"><option value="list">Nächste Termine</option><option value="week">Wochenkalender</option><option value="month">Monatskalender</option></select></label>
+              <div class="settings-field-grid">
+                <label class="field">Anzahl Termine<select name="count"><option>3</option><option>5</option><option>7</option><option>10</option></select></label>
+                <label class="field">Vorschau in Tagen<select name="days"><option>7</option><option>14</option><option>30</option><option>60</option><option>90</option></select></label>
+              </div>
+              <label class="field">Rückkehr zur aktuellen Ansicht (Minuten)<input name="returnMinutes" type="number" min="1" max="60"></label>
+              <div class="settings-options">
+                <label><input name="weeks" type="checkbox"> Kalenderwochen</label>
+                <label><input name="times" type="checkbox"> Uhrzeiten</label>
+                <label><input name="names" type="checkbox"> Kalendernamen</label>
+              </div>
+            </fieldset>
+            <button type="submit" class="settings-primary">Gerät speichern &amp; verbinden</button>
+          </form>
+        </section>
+        <section class="panel settings-card" aria-labelledby="calendar-admin-title">
+          <div class="settings-card-heading"><span class="settings-icon" aria-hidden="true">⚙</span><div><h3 id="calendar-admin-title">Zentrale Kalenderverwaltung</h3><p>Für alle verbundenen Geräte</p></div></div>
+          <div class="settings-admin-access">
+            <label class="field" for="calendar-admin-token">Administrationsschlüssel<input id="calendar-admin-token" type="password" autocomplete="off"></label>
+            <div class="settings-actions"><button id="calendar-admin-load" type="button" class="settings-primary">Verwaltung laden</button><button id="calendar-refresh" type="button">↻ Aktualisieren</button></div>
+          </div>
+          <div class="settings-subheading"><h4>Hinterlegte Kalender</h4><small>Bearbeiten oder löschen</small></div>
+          <div id="calendar-admin-list"></div>
+          <form id="calendar-edit">
+            <div class="settings-subheading"><h4>Kalender hinzufügen / bearbeiten</h4><small>Google · iCloud · ICS</small></div>
+            <input name="id" type="hidden">
+            <label class="field">Kalendername<input name="name" required maxlength="80" placeholder="z. B. Familie"></label>
+            <label class="field">Geheime ICS-Adresse<input name="url" required type="text" autocomplete="off" placeholder="https://… oder webcal://…"></label>
+            <div class="settings-field-grid">
+              <label class="field">Kalenderfarbe<input name="color" type="color" value="#3b82f6" list="calendar-colors"></label>
+              <datalist id="calendar-colors"><option value="#3b82f6"><option value="#22c55e"><option value="#f97316"><option value="#a855f7"></datalist>
+              <label class="field">Typ (optional)<input name="type" maxlength="40" placeholder="z. B. Privat"></label>
+            </div>
+            <label class="settings-toggle"><input name="active" type="checkbox" checked><span><strong>Zentral aktiv</strong><small>Termine automatisch aktualisieren</small></span></label>
+            <div class="settings-actions"><button type="submit" class="settings-primary">Kalender speichern &amp; prüfen</button><button type="reset">Neu</button></div>
+          </form>
+          <p class="settings-notice">Hinweis: iCloud-Freigaben sind für jeden lesbar, der die geheime URL kennt. Kalenderadressen und Schlüssel vertraulich behandeln.</p>
+        </section>
+      </div>
     </section>
-    <section class="panel" aria-labelledby="vehicle-settings-title">
-      <h2 id="vehicle-settings-title">Fahrzeuge anzeigen</h2>
-      <p>Die Auswahl gilt für diesen Browser und wird sofort gespeichert.</p>
-      <div id="vehicle-settings" class="vehicle-settings" role="group" aria-labelledby="vehicle-settings-title"></div>
-      <p id="settings-status" role="status">Fahrzeuge werden geladen …</p>
-    </section>
-  <section class="panel" id="calendar-settings"><h2>Kalender</h2>
-<p>Private Kalender werden über einen separaten geschützten Worker geladen. Die Anzeige gilt nur für diesen Browser.</p>
-<form id="calendar-device"><label>Worker-URL <input name="endpoint" type="url" placeholder="https://verbrauch-kalender.…workers.dev"></label>
-<label>Leseschlüssel <input name="token" type="password" autocomplete="off"></label>
-<label><input name="enabled" type="checkbox"> Kalender anzeigen</label>
-<label>Ansicht <select name="mode"><option value="list">Nächste Termine</option><option value="week">Woche</option><option value="month">Monat</option></select></label>
-<label>Termine <select name="count"><option>3</option><option>5</option><option>7</option><option>10</option></select></label>
-<label>Vorschau (Tage) <select name="days"><option>7</option><option>14</option><option>30</option><option>60</option><option>90</option></select></label>
-<label>Rückkehr zur aktuellen Ansicht (Minuten) <input name="returnMinutes" type="number" min="1" max="60"></label>
-<label><input name="weeks" type="checkbox"> Kalenderwochen</label><label><input name="times" type="checkbox"> Uhrzeiten</label>
-<label><input name="names" type="checkbox"> Kalendernamen</label><div id="calendar-selection"></div><button>Gerät speichern / verbinden</button></form>
-<h3>Zentrale Verwaltung</h3><p>iCloud-Freigaben sind für jeden lesbar, der die geheime URL kennt.</p>
-<label>Administrationsschlüssel <input id="calendar-admin-token" type="password" autocomplete="off"></label><button id="calendar-admin-load">Verwaltung laden</button><button id="calendar-refresh">Manuell aktualisieren</button>
-<div id="calendar-admin-list"></div><form id="calendar-edit"><input name="id" type="hidden"><label>Name <input name="name" required maxlength="80"></label><label>ICS-URL <input name="url" required type="text" autocomplete="off"></label><label>Farbe <input name="color" type="color" value="#3b82f6" list="calendar-colors"></label><datalist id="calendar-colors"><option value="#3b82f6"><option value="#22c55e"><option value="#f97316"><option value="#a855f7"></datalist><label>Typ <input name="type" maxlength="40"></label><label><input name="active" type="checkbox" checked> Zentral aktiv</label><button>Kalender speichern / prüfen</button><button type="reset">Neu</button></form><p id="calendar-status" role="status"></p></section></main>
+  </main>
 </body>
 </html>
