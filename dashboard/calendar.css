@@ -1,0 +1,42 @@
+#personal-calendar[hidden]{display:none!important}
+#autos .cars-content{display:flex!important;flex-direction:column;gap:.25em;align-items:stretch!important}
+#autos .price-fuel{overflow:hidden;white-space:nowrap;margin:0!important;padding:.18em .4em}
+#autos .fuel-track{display:flex;width:max-content;align-items:center;gap:1.5em;animation:fuel-scroll 22s linear infinite}
+#autos #fuel-prices{display:flex!important;gap:1em;margin:0}
+#autos #fuel-prices>div{display:flex;gap:.3em;border:0;padding:0;align-items:center}
+#autos #fuel-prices dt,#autos #fuel-prices dd{display:flex;align-items:center;gap:.25em}
+#autos #fuel-status{margin:0;font-size:.8em}
+@keyframes fuel-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){#autos .fuel-track{animation:none}}
+@media(min-width:900px) and (min-height:500px){
+.tv-dashboard.calendar-enabled .tv-grid{grid-template-columns:minmax(0,21fr) minmax(0,27fr) minmax(0,24fr) minmax(0,28fr);grid-template-areas:"forecast house house household" "cars cars family calendar"}
+.tv-dashboard .personal-calendar{grid-area:calendar;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.tv-dashboard.calendar-enabled #kalender #waste-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tv-dashboard.calendar-enabled #kalender .waste-row{font-size:.85em}
+}
+.personal-calendar #calendar-content{flex:1;min-height:0;overflow:hidden}
+#calendar-nav{display:flex;align-items:center;justify-content:space-between;gap:.25em;font-size:.85em}
+.cal-row{display:flex;align-items:baseline;gap:.35em;border-left:3px solid var(--calendar-color);padding:.12em .35em;min-width:0}
+.cal-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cal-row small{white-space:nowrap}
+.cal-day{font-weight:600;font-size:.78em;margin:.15em 0}
+.cal-today{background:var(--line);border-radius:4px}
+.cal-month{display:grid;gap:2px;grid-template-columns:repeat(7,minmax(0,1fr));height:100%;font-size:.68em}
+.cal-month.with-weeks{grid-template-columns:1.6em repeat(7,minmax(0,1fr))}
+.cal-cell{min-width:0;min-height:0;overflow:hidden;border:1px solid var(--line);padding:1px}
+.cal-cell .cal-row{font-size:.9em;padding:0 .1em;gap:.1em}
+.cal-weekend{opacity:.8}
+.cal-week{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.2em;font-size:.85em}
+#calendar-status{font-size:.75em}
+#calendar-settings form{display:grid;gap:.6em;margin:1em 0}
+#calendar-settings label{display:block}
+#calendar-settings input:not([type=checkbox]),#calendar-settings select{max-width:100%;padding:.35em}
+#calendar-admin-list>div{display:flex;align-items:center;gap:.5em;flex-wrap:wrap;margin:.5em 0}
+#autos .fuel-copy .price-list>div{display:flex;align-items:center;gap:.3em;border:0;padding:0}
+#autos .fuel-copy .price-list dt,#autos .fuel-copy .price-list dd{display:flex;align-items:center;gap:.25em}
+#autos .fuel-track{gap:1.5em;padding-right:1.5em}
+@media(min-width:900px) and (min-height:500px){
+.tv-dashboard.calendar-enabled #kalender #waste-list{grid-template-columns:1fr}
+.tv-dashboard.calendar-enabled .personal-calendar{contain:size}
+}
+@media(max-width:899px){.personal-calendar #calendar-content{min-height:220px}.cal-month{height:300px}}

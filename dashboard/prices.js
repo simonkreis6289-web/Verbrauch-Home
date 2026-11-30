@@ -146,6 +146,19 @@ refreshDashboardData(async () => {
   const stamp = new Date(date || "");
   fuelStatus.textContent = Number.isFinite(stamp.getTime()) ? "Stand: " + new Intl.DateTimeFormat("de-DE", {day:"2-digit",month:"2-digit",year:"numeric",timeZone:"Europe/Berlin"}).format(stamp) + ", " + new Intl.DateTimeFormat("de-DE", {hour:"numeric",minute:"2-digit",timeZone:"Europe/Berlin"}).format(stamp) + " Uhr" : "Stand: –";
   renderPrices("fuel-prices", priceDefinitions.fuel, 3, key => ({ value: data?.prices?.[key] }));
+  const track = fuelStatus.parentElement;
+  track.querySelectorAll(".fuel-copy").forEach(node => node.remove());
+  const copy = document.createElement("div");
+  copy.className = "fuel-copy";
+  copy.style.cssText = "display:flex;align-items:center;gap:1.5em";
+  copy.setAttribute("aria-hidden","true");
+  for (const node of [document.getElementById("fuel-prices"),fuelStatus]) {
+    const clone = node.cloneNode(true); clone.removeAttribute("id");
+    clone.style.cssText = node === fuelStatus ? "margin:0;font-size:.8em" : "display:flex;gap:1em;margin:0";
+    copy.append(clone);
+  }
+  track.append(copy);
+
 });
 
 const dashboardMarketFile = readPriceFile("./market-prices.json");
