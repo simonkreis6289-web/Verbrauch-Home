@@ -1,0 +1,12 @@
+name = "verbrauch-kalender"
+main = "worker.js"
+compatibility_date = "2026-11-30"
+[triggers]
+crons = ["0 * * * *"]
+[[kv_namespaces]]
+binding = "CALENDAR_KV"
+id = "REPLACE_WITH_NAMESPACE_ID"
+[vars]
+ALLOWED_ORIGIN = "https://simonkreis6289-web.github.io"
+# Comma-separated exact trusted provider hosts; add other ICS providers explicitly.
+CALENDAR_HOSTS = "calendar.google.com,icloud.com,www.icloud.com"

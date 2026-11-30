@@ -8,7 +8,7 @@
   <script src="dashboard/theme.js"></script>
   <link rel="stylesheet" href="dashboard/dashboard.css?v=3">
   <script defer src="dashboard/load-data.js" data-module="./settings.js?v=8" data-status="settings-status"></script>
-</head>
+<link rel="stylesheet" href="dashboard/calendar.css?v=37"><script defer src="dashboard/calendar.js?v=37"></script></head>
 <body>
   <header class="topbar">
     <a class="brand" href="dashboard.html?tv=24"><span aria-hidden="true">⌂</span> Verbrauch Zuhause</a>
@@ -32,6 +32,19 @@
       <div id="vehicle-settings" class="vehicle-settings" role="group" aria-labelledby="vehicle-settings-title"></div>
       <p id="settings-status" role="status">Fahrzeuge werden geladen …</p>
     </section>
-  </main>
+  <section class="panel" id="calendar-settings"><h2>Kalender</h2>
+<p>Private Kalender werden über einen separaten geschützten Worker geladen. Die Anzeige gilt nur für diesen Browser.</p>
+<form id="calendar-device"><label>Worker-URL <input name="endpoint" type="url" placeholder="https://verbrauch-kalender.…workers.dev"></label>
+<label>Leseschlüssel <input name="token" type="password" autocomplete="off"></label>
+<label><input name="enabled" type="checkbox"> Kalender anzeigen</label>
+<label>Ansicht <select name="mode"><option value="list">Nächste Termine</option><option value="week">Woche</option><option value="month">Monat</option></select></label>
+<label>Termine <select name="count"><option>3</option><option>5</option><option>7</option><option>10</option></select></label>
+<label>Vorschau (Tage) <select name="days"><option>7</option><option>14</option><option>30</option><option>60</option><option>90</option></select></label>
+<label>Rückkehr zur aktuellen Ansicht (Minuten) <input name="returnMinutes" type="number" min="1" max="60"></label>
+<label><input name="weeks" type="checkbox"> Kalenderwochen</label><label><input name="times" type="checkbox"> Uhrzeiten</label>
+<label><input name="names" type="checkbox"> Kalendernamen</label><div id="calendar-selection"></div><button>Gerät speichern / verbinden</button></form>
+<h3>Zentrale Verwaltung</h3><p>iCloud-Freigaben sind für jeden lesbar, der die geheime URL kennt.</p>
+<label>Administrationsschlüssel <input id="calendar-admin-token" type="password" autocomplete="off"></label><button id="calendar-admin-load">Verwaltung laden</button><button id="calendar-refresh">Manuell aktualisieren</button>
+<div id="calendar-admin-list"></div><form id="calendar-edit"><input name="id" type="hidden"><label>Name <input name="name" required maxlength="80"></label><label>ICS-URL <input name="url" required type="text" autocomplete="off"></label><label>Farbe <input name="color" type="color" value="#3b82f6" list="calendar-colors"></label><datalist id="calendar-colors"><option value="#3b82f6"><option value="#22c55e"><option value="#f97316"><option value="#a855f7"></datalist><label>Typ <input name="type" maxlength="40"></label><label><input name="active" type="checkbox" checked> Zentral aktiv</label><button>Kalender speichern / prüfen</button><button type="reset">Neu</button></form><p id="calendar-status" role="status"></p></section></main>
 </body>
 </html>
