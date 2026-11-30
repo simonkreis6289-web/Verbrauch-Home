@@ -58,8 +58,15 @@ function sourceUrl(raw,env){
   return u;
 }
 async function retrieve(c,env){
-  const u=sourceUrl(c.url,env);
-  const r=await fetch(u,{redirect:'error',signal:AbortSignal.timeout(12000)});
+  let u=sourceUrl(c.url,env);
+  let r;
+  for(let i=0;i<4;i++){
+    r=await fetch(u.href,{redirect:'manual',signal:AbortSignal.timeout(12000)});
+    if(![301,302,303,307,308].includes(r.status))break;
+    const location=r.headers.get('Location');
+    if(!location||i===3)throw Error('Ungültige Kalenderweiterleitung');
+    u=sourceUrl(new URL(location,u).href,env);
+  }
   if(!r.ok)throw Error('Kalenderanbieter nicht erreichbar');
   const reader=r.body.getReader();let size=0,txt='';const decoder=new TextDecoder();
   for(;;){const {value,done}=await reader.read();if(done)break;size+=value.length;if(size>2_000_000){await reader.cancel();throw Error('Kalenderdatei zu groß');}txt+=decoder.decode(value,{stream:true});}txt+=decoder.decode();
