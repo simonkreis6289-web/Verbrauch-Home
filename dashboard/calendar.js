@@ -29,6 +29,55 @@
   function onDay(e,d){return e.startDay<=d&&e.endDay>=d;}
   function weekStart(d){return plus(d,-((utc(d).getUTCDay()+6)%7));}
   function weekNumber(d){const x=utc(d);x.setUTCDate(x.getUTCDate()+4-(x.getUTCDay()||7));return Math.ceil(((x-new Date(Date.UTC(x.getUTCFullYear(),0,1)))/86400000+1)/7);}
+  // Week grid: Berlin wall-clock minutes, clipped to the visible day.
+  function weekMinute(iso){
+    const parts=new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(iso));
+    return Number(parts.find(p=>p.type==='hour').value)*60+Number(parts.find(p=>p.type==='minute').value);
+  }
+  function weekInterval(e,d){
+    const a=e.startDay<d?0:weekMinute(e.start);
+    const endDate=dayKey(new Date(e.end));
+    const b=endDate>d?1440:weekMinute(e.end);
+    return {e,a,b:Math.min(1440,Math.max(a+15,b))};
+  }
+  function renderWeek(root,start,now,events){
+    const days=Array.from({length:7},(_,i)=>plus(start,i));
+    const entries=days.map(d=>events.filter(e=>onDay(e,d)));
+    const timed=entries.map((list,i)=>list.filter(e=>!e.allDay).map(e=>weekInterval(e,days[i])).sort((a,b)=>a.a-b.a||b.b-a.b));
+    const intervals=timed.flat();
+    const first=Math.max(0,Math.min(6,...intervals.map(x=>Math.floor(x.a/120)*2)));
+    const last=Math.min(24,Math.max(22,...intervals.map(x=>Math.ceil(x.b/120)*2)));
+    const span=(last-first)*60;
+    const grid=el('div',null,'cal-week-timeline');
+    grid.append(el('div',prefs.times?'Zeit':'','cal-week-corner'));
+    days.forEach((d,i)=>{const h=el('div',null,'cal-week-head'+(d===now?' cal-week-today':'')+(i>=5?' cal-week-end':''));h.append(el('strong',['Mo','Di','Mi','Do','Fr','Sa','So'][i]),el('small',display(d,{day:'numeric',month:'numeric'})));grid.append(h);});
+    grid.append(el('div','Ganztägig','cal-week-allday-label'));
+    entries.forEach((list,i)=>{const cell=el('div',null,'cal-week-allday'+(days[i]===now?' cal-week-today':''));
+      const all=list.filter(e=>e.allDay);for(const e of all.slice(0,2))cell.append(row(e,true));if(all.length>2)cell.append(el('small','+'+(all.length-2)+' weitere','cal-more'));grid.append(cell);});
+    const axis=el('div',null,'cal-week-axis');
+    for(let h=first;h<=last;h+=2){const label=el('span',String(h).padStart(2,'0')+':00');label.style.top=(h-first)/(last-first)*100+'%';if(h===last)label.className='cal-week-last-hour';axis.append(label);}
+    grid.append(axis);
+    timed.forEach((list,i)=>{
+      const col=el('div',null,'cal-week-day'+(days[i]===now?' cal-week-today':'')+(i>=5?' cal-week-end':''));
+      for(let h=first;h<last;h++){const line=el('div',null,'cal-week-hour'+(h%2===0?' cal-week-hour-major':''));line.style.top=(h-first)/(last-first)*100+'%';col.append(line);}
+      // Assign overlapping appointments separate lanes; only each overlap group shares width.
+      let group=[],ends=[];
+      const paint=()=>{const lanes=ends.length||1;for(const x of group){
+        const c=data.calendars.find(c=>c.id===x.e.calendarId),node=el('div',null,'cal-week-event');
+        node.style.setProperty('--calendar-color',c?.color||'#888');
+        node.style.top=(x.a-first*60)/span*100+'%';
+        node.style.height=Math.max(0,(x.b-x.a)/span*100)+'%';
+        node.style.left=x.lane/lanes*100+'%';node.style.width=100/lanes+'%';
+        const clock=prefs.times?(x.e.startDay<days[i]?'00:00':time(x.e.start))+' ':'';
+        node.append(el('span',clock+x.e.title+(prefs.names&&c?' · '+c.name:'')));
+        node.title=clock+x.e.title+(prefs.times?' – '+time(x.e.end):'');col.append(node);
+      }group=[];ends=[];};
+      for(const x of list){if(group.length&&ends.every(end=>end<=x.a))paint();let lane=ends.findIndex(end=>end<=x.a);if(lane<0)lane=ends.length;ends[lane]=Math.min(1440,Math.max(x.b,x.a+30));group.push({...x,lane});}paint();
+      if(days[i]===now){const minute=weekMinute(new Date().toISOString());if(minute>=first*60&&minute<=last*60){const line=el('div',null,'cal-week-now');line.style.top=(minute-first*60)/span*100+'%';col.append(line);}}
+      grid.append(col);
+    });
+    root.append(grid);
+  }
   function render(){
     const root=$('calendar-content'),nav=$('calendar-nav');if(!root)return;
     root.replaceChildren();nav.replaceChildren();const now=today(),events=visible();
@@ -45,6 +94,7 @@
     let start=weekStart(now), label, monthFirst, dayCount=7;
     if(month){const d=utc(now);d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+offset);const first=d.toISOString().slice(0,10);monthFirst=first;start=weekStart(first);const end=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0,12));dayCount=Math.ceil((Math.round((end-utc(start))/86400000)+1)/7)*7;label=display(first,{month:'long',year:'numeric'});}else{start=plus(start,offset*7);label='KW '+weekNumber(start)+' · '+display(start,{day:'numeric',month:'short'})+' – '+display(plus(start,6),{day:'numeric',month:'short'});}
     for(const [text,delta] of [['‹',-1],[label,0],['›',1]]){const b=el(delta?'button':'strong',text);if(delta){b.type='button';b.onclick=()=>{offset+=delta;returned=Date.now();render();};}nav.append(b);}
+    if(!month){renderWeek(root,start,now,events);return;}
     const grid=el('div',null,month?'cal-month'+(prefs.weeks?' with-weeks':''):'cal-week');
     if(month){if(prefs.weeks)grid.append(el('span','KW'));for(const d of ['Mo','Di','Mi','Do','Fr','Sa','So'])grid.append(el('strong',d));grid.style.gridTemplateRows='auto repeat('+(dayCount/7)+',minmax(0,1fr))';}
     for(let i=0;i<dayCount;i++){const d=plus(start,i);if(month&&prefs.weeks&&i%7===0)grid.append(el('span',weekNumber(d)));const box=el('div',null,'cal-cell'+(d===now?' cal-today':'')+(i%7>=5?' cal-weekend':'')+(month&&d.slice(0,7)!==monthFirst.slice(0,7)?' cal-outside':''));box.append(el('strong',month?+d.slice(-2):display(d,{weekday:'short',day:'numeric',month:'numeric'})));const list=events.filter(e=>onDay(e,d));for(const e of list.slice(0,2))box.append(row(e,month));if(list.length>2)box.append(el('small','+'+(list.length-2)+' weitere','cal-more'));grid.append(box);}
