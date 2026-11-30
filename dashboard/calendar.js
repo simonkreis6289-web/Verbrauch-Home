@@ -42,13 +42,24 @@
       if(!n)root.append(el('p','Keine anstehenden Termine'));return;
     }
     const month=prefs.mode==='month';
-    let start=weekStart(now), label;
-    if(month){const d=utc(now);d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+offset);const first=d.toISOString().slice(0,10);start=weekStart(first);label=display(first,{month:'long',year:'numeric'});}else{start=plus(start,offset*7);label='KW '+weekNumber(start)+' · '+display(start,{day:'numeric',month:'short'})+' – '+display(plus(start,6),{day:'numeric',month:'short'});}
+    let start=weekStart(now), label, monthFirst, dayCount=7;
+    if(month){const d=utc(now);d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+offset);const first=d.toISOString().slice(0,10);monthFirst=first;start=weekStart(first);const end=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0,12));dayCount=Math.ceil((Math.round((end-utc(start))/86400000)+1)/7)*7;label=display(first,{month:'long',year:'numeric'});}else{start=plus(start,offset*7);label='KW '+weekNumber(start)+' · '+display(start,{day:'numeric',month:'short'})+' – '+display(plus(start,6),{day:'numeric',month:'short'});}
     for(const [text,delta] of [['‹',-1],[label,0],['›',1]]){const b=el(delta?'button':'strong',text);if(delta){b.type='button';b.onclick=()=>{offset+=delta;returned=Date.now();render();};}nav.append(b);}
     const grid=el('div',null,month?'cal-month'+(prefs.weeks?' with-weeks':''):'cal-week');
-    if(month){if(prefs.weeks)grid.append(el('span','KW'));for(const d of ['Mo','Di','Mi','Do','Fr','Sa','So'])grid.append(el('strong',d));grid.style.gridTemplateRows='auto repeat(6,minmax(0,1fr))';}
-    for(let i=0;i<(month?42:7);i++){const d=plus(start,i);if(month&&prefs.weeks&&i%7===0)grid.append(el('span',weekNumber(d)));const box=el('div',null,'cal-cell'+(d===now?' cal-today':'')+(i%7>=5?' cal-weekend':''));box.append(el('strong',month?+d.slice(-2):display(d,{weekday:'short',day:'numeric',month:'numeric'})));const list=events.filter(e=>onDay(e,d));for(const e of list.slice(0,month?1:2))box.append(row(e,month));if(list.length>(month?1:2))box.append(el('small','+'+(list.length-(month?1:2))+' weitere'));grid.append(box);}
+    if(month){if(prefs.weeks)grid.append(el('span','KW'));for(const d of ['Mo','Di','Mi','Do','Fr','Sa','So'])grid.append(el('strong',d));grid.style.gridTemplateRows='auto repeat('+(dayCount/7)+',minmax(0,1fr))';}
+    for(let i=0;i<dayCount;i++){const d=plus(start,i);if(month&&prefs.weeks&&i%7===0)grid.append(el('span',weekNumber(d)));const box=el('div',null,'cal-cell'+(d===now?' cal-today':'')+(i%7>=5?' cal-weekend':'')+(month&&d.slice(0,7)!==monthFirst.slice(0,7)?' cal-outside':''));box.append(el('strong',month?+d.slice(-2):display(d,{weekday:'short',day:'numeric',month:'numeric'})));const list=events.filter(e=>onDay(e,d));for(const e of list.slice(0,2))box.append(row(e,month));if(list.length>2)box.append(el('small','+'+(list.length-2)+' weitere','cal-more'));grid.append(box);}
     root.append(grid);
+    if(month)for(const box of grid.querySelectorAll('.cal-cell')){
+      const rows=[...box.querySelectorAll('.cal-row')];
+      const d=plus(start,[...grid.querySelectorAll('.cal-cell')].indexOf(box));
+      const total=events.filter(e=>onDay(e,d)).length;
+      let more=box.querySelector('.cal-more');
+      while(box.scrollHeight>box.clientHeight&&rows.length){
+        rows.pop().remove();
+        if(!more){more=el('small','','cal-more');box.append(more);}
+        more.textContent='+'+(total-rows.length)+' weitere';
+      }
+    }
   }
   async function load(){try{data=await api('/events');status('');if(data.calendars.some(c=>c.stale))status('Ein Kalender ist möglicherweise nicht aktuell.');try{localStorage.setItem(key+':cache',JSON.stringify({data,etag,endpoint:prefs.endpoint}));}catch{}render();return true;}catch(e){status('Kalender: '+e.message+' · letzter verfügbarer Stand');return false;}}
   const form=$('calendar-device');
