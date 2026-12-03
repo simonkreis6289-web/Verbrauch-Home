@@ -11,7 +11,9 @@ export function normalizePaymentPreferences(input = {}) {
       time: validTime ? rule.time : '09:00'
     };
   };
-  return {tax:clean('tax'), insurance:clean('insurance')};
+  const readings = Object.fromEntries(['strom','wasser','pellets']
+    .map(type=>[type,input?.readings?.[type] === true]));
+  return {tax:clean('tax'), insurance:clean('insurance'), readings};
 }
 
 export function nextInsurancePayment(first, interval, today) {

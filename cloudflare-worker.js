@@ -46,7 +46,8 @@ export default {
     ['Wettervorhersage',()=>forecastCron(env)],
     ['Bundesweite Spritpreise',()=>fuelAverageCloudflareCron(env)],
     ['Fahrzeug-Wartungserinnerungen',()=>vehicleMaintenanceCron(env)],
-    ['Zahlungserinnerungen je Gerät',()=>paymentReminderCron(env,new Date(event.scheduledTime||started))]
+    ['Zahlungserinnerungen je Gerät',()=>paymentReminderCron(env,new Date(event.scheduledTime||started))],
+    ['Fröling-Buchungsbestätigung',()=>pelletBookingCron(env,new Date(event.scheduledTime||started))]
   ];
   ctx.waitUntil(Promise.allSettled(jobs.map(async ([name,run])=>{
     const begin=Date.now();
@@ -105,7 +106,7 @@ export default {
       const event=events.find(e=>Number(e.seq)===seq);
       if(!event)return respond({error:'Ereignis nicht gefunden'},404,headers);
       const rules=await getRules(env,household);
-      await handleQueuedEvent(env,household,event,rules);
+      await handleQueuedEvent(env,household,event,rules,token);
       console.log('Sofort-Push verarbeitet',JSON.stringify({seq,kind:event.kind}));
       return respond({ok:true,seq},200,headers);
     }catch(error){console.error('Sofort-Push fehlgeschlagen',String(error));return respond({error:'Versand wird beim naechsten Cron erneut geprueft'},503,headers);}
@@ -387,11 +388,15 @@ async function readPendingPushEvents(env,token,household,cursor,limit=25){
   return (Array.isArray(raw)?raw:[]).filter(x=>x.document).map(x=>unpackDocument(x.document))
     .sort((a,b)=>Number(a.seq)-Number(b.seq));
 }
-async function handleQueuedEvent(env,household,record,rules){
+async function handleQueuedEvent(env,household,record,rules,bearer){
   const seq=Number(record.seq);
   if(record.kind==='fuel' && rules.fuel){
     await sendEventOnce(env,household,'fuelq:'+seq,
       safeString(record.title,80)||'⛽ Neue Tankung',safeString(record.body,180)||'Neue Tankung gespeichert.');
+  }
+  if (record.kind==='reading' && ['strom','wasser'].includes(record.readingType) &&
+      Number.isFinite(record.readingValue) && record.readingValue >= 0) {
+    await sendBookingToSubscribers(env,household,bearer,record.readingType,'manual:'+seq,record.readingValue);
   }
   if(record.kind==='reading' && rules.warnings){
     const ratio=Number(record.ratio),current=Number(record.current),baseline=Number(record.baseline);
@@ -435,7 +440,7 @@ async function checkEvents(env){
         if(!Number.isSafeInteger(seq)||seq!==current+1)
           throw new Error('Unvollstaendige Push-Sequenz: '+current+' -> '+seq);
         console.log('Firestore Push Watch Ereignis',JSON.stringify({seq,kind:e.kind,enabled:e.kind==='fuel'?rules.fuel:e.kind==='reading'?rules.warnings:null}));
-        await handleQueuedEvent(env,household,e,rules);
+        await handleQueuedEvent(env,household,e,rules,token);
         current=seq;processed++;
         //  Cursor nur nach erfolgreich bearbeitetem Ereignis weiterschieben.*
         await env.PUSH_DEVICES.put(cursorKey,String(current));
@@ -1074,4 +1079,91 @@ async function paymentReminderCron(env, now) {
       console.error('Zahlungserinnerung fehlgeschlagen:',error.message);
     }
   }
+}
+
+const bookingNames = {strom:'Strom',wasser:'Wasser',pellets:'Pellets'};
+const bookingUnits = {strom:'kWh',wasser:'m³',pellets:'kg'};
+const bookingSends = new Map();
+
+async function bookingSubscribers(env, household, type) {
+  const prefix = paymentPreferencePrefix(household);
+  const devices = [];
+  let cursor;
+  do {
+    const page = await env.PUSH_DEVICES.list({prefix,cursor,limit:1000});
+    for (const key of page.keys) {
+      if (key.metadata?.readings?.[type] === true) devices.push(key.name.slice(prefix.length));
+    }
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  return devices;
+}
+
+async function sendBookingToSubscribers(env, household, bearer, type, booking, value, devices) {
+  const recipients = devices ?? await bookingSubscribers(env,household,type);
+  const title = bookingNames[type] + ' gebucht';
+  const displayValue = value.toLocaleString('de-DE',{maximumFractionDigits:3});
+  const body = 'Zählerstand gespeichert: ' + displayValue + ' ' + bookingUnits[type] + '.';
+  let failed = false;
+  for (const device of recipients) {
+    const marker = ['booking-push',household,type,booking,device].join(':');
+    let task = bookingSends.get(marker);
+    if (!task) {
+      task = (async () => {
+        if (await env.PUSH_DEVICES.get(marker)) return;
+        const key = 'push:' + household + ':' + device;
+        const registration = await env.PUSH_DEVICES.get(key,'json');
+        if (!registration?.token) return;
+        if (await sendDevicePush(env,bearer,key,registration.token,title,body)) {
+          await env.PUSH_DEVICES.put(marker,'1',{expirationTtl:90*86400});
+        }
+      })().finally(() => bookingSends.delete(marker));
+      bookingSends.set(marker,task);
+    }
+    try { await task; }
+    catch (error) {
+      failed = true;
+      console.error('Buchungs-Push fehlgeschlagen:',error.message);
+    }
+  }
+  if (failed) throw new Error('Buchungs-Push teilweise fehlgeschlagen');
+}
+
+async function readBookingDocument(env, bearer, household, path) {
+  const url = 'https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(env.FCM_PROJECT_ID) +
+    '/databases/(default)/documents/households/' + encodeURIComponent(household) + '/' + path;
+  const response = await fetch(url,{headers:{Authorization:'Bearer '+bearer}});
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error('Buchungsbeleg lesen HTTP ' + response.status);
+  return unpackDocument(await response.json());
+}
+
+async function pelletBookingCron(env, now) {
+  const household = safePart(env.PUSH_HOUSEHOLD_ID);
+  if (!household || !env.PUSH_DEVICES || !env.FCM_CLIENT_EMAIL || !env.FCM_PRIVATE_KEY || !env.FCM_PROJECT_ID) return;
+  const local = berlinParts(now);
+  const minutes = minuteOf(local.time);
+  if (minutes < 23*60+55 && minutes > 15) return;
+  const day = minutes <= 15 ? berlinParts(new Date(now.getTime()-86400000)).day : local.day;
+  const marker = 'pellet-booking-push:' + household + ':' + day;
+  if (await env.PUSH_DEVICES.get(marker)) return;
+  const devices = await bookingSubscribers(env,household,'pellets');
+  if (!devices.length) return;
+
+  const bearer = await accessToken(env);
+  // Fröling schreibt Buchungsbeleg und Zählerstand in einer Transaktion.
+  // Beim parallelen 23:55-Cron kurz auf den Beleg warten. Spätere Läufe fangen Verzögerungen ab.
+  let receipt = await readBookingDocument(env,bearer,household,'heatingBookings/'+day);
+  if (!receipt && minutes >= 23*60+55) {
+    for (const delay of [8000,12000]) {
+      await new Promise(resolve=>setTimeout(resolve,delay));
+      receipt = await readBookingDocument(env,bearer,household,'heatingBookings/'+day);
+      if (receipt) break;
+    }
+  }
+  if (!receipt || receipt.date !== day || receipt.readingId !== 'froeling-'+day) return;
+  const reading = await readBookingDocument(env,bearer,household,'readings/'+receipt.readingId);
+  if (reading?.type !== 'pellets' || !Number.isFinite(reading.value) || reading.value < 0) return;
+  await sendBookingToSubscribers(env,household,bearer,'pellets','automatic:'+day,reading.value,devices);
+  await env.PUSH_DEVICES.put(marker,'1',{expirationTtl:3*86400});
 }
