@@ -1,5 +1,6 @@
+import { nextInsurancePayment, normalizePaymentPreferences, paymentPreferencePrefix, paymentDueWithin, paymentWindow } from "./payment-reminders.mjs";
 import { householdDeviceRequest } from "./household-device.mjs";
-import { vehicleTaxReminder } from "./vehicle-tax.mjs";
+import { vehicleTaxDue } from "./vehicle-tax.mjs";
 
 /** Verbrauch Zuhause: Cloudflare Worker + KV + FCM HTTP v1. */
 const encoder = new TextEncoder();
@@ -44,7 +45,8 @@ export default {
     ['Wetteralarm-Synchronisierung',()=>syncWeatherAlarm(env,safePart(env.PUSH_HOUSEHOLD_ID))],
     ['Wettervorhersage',()=>forecastCron(env)],
     ['Bundesweite Spritpreise',()=>fuelAverageCloudflareCron(env)],
-    ['Fahrzeug-Wartungserinnerungen',()=>vehicleMaintenanceCron(env)]
+    ['Fahrzeug-Wartungserinnerungen',()=>vehicleMaintenanceCron(env)],
+    ['Zahlungserinnerungen je Gerät',()=>paymentReminderCron(env,new Date(event.scheduledTime||started))]
   ];
   ctx.waitUntil(Promise.allSettled(jobs.map(async ([name,run])=>{
     const begin=Date.now();
@@ -194,7 +196,8 @@ if(new URL(req.url).pathname==='/fuel-prices'){
       return await householdDeviceRequest({
         route:householdRoute,input,kv:env.PUSH_DEVICES,secret:env.PUSH_SECRET,
         bearer:(req.headers.get('Authorization')||'').replace(/^Bearer\s+/i,''),
-        compare:compareSecret,hash:weatherHash,reply
+        compare:compareSecret,hash:weatherHash,reply,
+        testPush:async (key,token)=>sendDevicePush(env,await accessToken(env),key,token,'Verbrauch Zuhause 🔔','Test-Push für dieses Gerät.')
       });
     } catch (error) {
       console.error('Haushaltsdienst:', householdRoute, error?.name);
@@ -983,15 +986,92 @@ async function vehicleMaintenanceCron(env){
     const result=await sendEventOnce(env,household,key,'🔧 Wartung: '+String(car?.name||'Auto'),label+' fällig '+when);
     if(result.status==='sent')sent++;
   }
-  const dueTaxes = [...cars.values()].map(car => ({car, due:vehicleTaxReminder(car,berlinDay)}))
-    .filter(({due}) => due);
-  if(dueTaxes.length && (await getRules(env,household)).reminder){
-    for(const {car,due} of dueTaxes){
-      const amount=car.taxAmount==null?'':' ('+deCurrency(car.taxAmount)+' €)';
-      await sendEventOnce(env,household,'vehicle-tax:'+car.id+':'+due,
-        'Kfz-Steuer: '+car.name,'Zahlung'+amount+' fällig am '+deDay(due)+'.');
-    }
-  }
   await env.PUSH_DEVICES.put('maintenance:cron:last',String(Date.now()));
   if(sent)console.log('Fahrzeug-Wartungserinnerungen versendet',sent);
+}
+
+async function sendDevicePush(env, bearer, registrationKey, token, title, body) {
+  const result = await fetch('https://fcm.googleapis.com/v1/projects/'+encodeURIComponent(env.FCM_PROJECT_ID)+'/messages:send',{
+    method:'POST',
+    headers:{Authorization:'Bearer '+bearer,'Content-Type':'application/json'},
+    body:JSON.stringify({message:{token,data:{title:safeString(title,80),body:safeString(body,180)},webpush:{headers:{TTL:'3600',Urgency:'high'}}}})
+  });
+  if(result.ok) return true;
+  const error = await result.text();
+  if (result.status===410 || error.includes('UNREGISTERED')) {
+    const current = await env.PUSH_DEVICES.get(registrationKey,'json');
+    if (current?.token === token) await env.PUSH_DEVICES.delete(registrationKey);
+    return false;
+  }
+  throw new Error('Zahlungs-Push FCM HTTP ' + result.status);
+}
+
+async function paymentReminderCron(env, now) {
+  const household = safePart(env.PUSH_HOUSEHOLD_ID);
+  if (!household || !env.PUSH_DEVICES || !env.FCM_CLIENT_EMAIL || !env.FCM_PRIVATE_KEY || !env.FCM_PROJECT_ID) return;
+  const {day,time} = berlinParts(now);
+  const minute = minuteOf(time);
+  const kv = env.PUSH_DEVICES;
+  const prefix = paymentPreferencePrefix(household);
+  const targets = [];
+  let cursor;
+  do {
+    const page = await kv.list({prefix,cursor,limit:1000});
+    for (const key of page.keys) {
+      const prefs = normalizePaymentPreferences(key.metadata);
+      const kinds = ['tax','insurance'].filter(kind=>paymentWindow(prefs[kind],minute));
+      if (kinds.length) targets.push({id:key.name.slice(prefix.length),prefs,kinds});
+    }
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  if (!targets.length) return;
+  const wants = kind => targets.some(target=>target.kinds.includes(kind));
+  const bearer = await accessToken(env);
+  const cars = wants('tax') ? await firestoreQueryCars(env,bearer,household) : new Map();
+  const payments = {
+    tax:[...cars.values()].filter(car=>car.active!==false).map(car=>({
+      id:car.id,due:vehicleTaxDue(car.taxDueDate,day),name:car.name,amount:car.taxAmount
+    })),
+    insurance:[]
+  };
+  if (wants('insurance')) {
+    const insurancePrefix = 'insurance:v1:' + household + ':';
+    do {
+      const page = await kv.list({prefix:insurancePrefix,cursor,limit:1000});
+      for (const key of page.keys) {
+        const c = key.metadata?.contract;
+        if (!c) continue;
+        const id = key.name.slice(insurancePrefix.length);
+        payments.insurance.push({id,due:nextInsurancePayment(c.dueDate,c.interval,day),
+          name:c.name || (c.provider ? 'Kfz · '+c.provider : 'Kfz-Versicherung'),amount:c.amount});
+      }
+      cursor = page.list_complete ? undefined : page.cursor;
+    } while (cursor);
+  }
+  for (const target of targets) {
+    try {
+      const registeredKey = 'push:'+household+':'+target.id;
+      const registration = await kv.get(registeredKey,'json');
+      if (!registration?.token) continue;
+      for (const kind of target.kinds) {
+        const pending = [];
+        for (const payment of payments[kind]) {
+          if (!payment.due || !paymentDueWithin(payment.due,day,target.prefs[kind].lead)) continue;
+          const marker = ['payment-sent',household,target.id,kind,payment.id,payment.due].join(':');
+          if (!await kv.get(marker)) pending.push({...payment,marker});
+        }
+        if (!pending.length) continue;
+        pending.sort((a,b)=>a.due.localeCompare(b.due));
+        const first = pending[0];
+        const amount = first.amount == null ? '' : ' · '+deCurrency(first.amount)+' €';
+        const more = pending.length>1 ? ' · '+(pending.length-1)+' weitere Zahlungen' : '';
+        const title = kind === 'tax' ? 'Kfz-Steuer fällig' : 'Versicherungsbeitrag fällig';
+        const sent = await sendDevicePush(env,bearer,registeredKey,registration.token,title,
+          safeString(first.name,70)+' · '+deDay(first.due)+amount+more);
+        if (sent) await Promise.all(pending.map(({marker})=>kv.put(marker,'1',{expirationTtl:400*86400})));
+      }
+    } catch (error) {
+      console.error('Zahlungserinnerung fehlgeschlagen:',error.message);
+    }
+  }
 }
