@@ -1,3 +1,5 @@
+import { vehicleTaxReminder } from "./vehicle-tax.mjs";
+
 /** Verbrauch Zuhause: Cloudflare Worker + KV + FCM HTTP v1. */
 const encoder = new TextEncoder();
 const respond = (obj, status=200, headers={}) => new Response(JSON.stringify(obj), {status,headers:{'Content-Type':'application/json; charset=utf-8',...headers}});
@@ -438,7 +440,7 @@ async function firestoreQueryCars(env,token,household){
   const result=new Map();
   for(const doc of data.documents||[]){
     const car=unpackDocument(doc);
-    result.set(car.id,safeString(car.name||[car.brand,car.model].filter(Boolean).join(' ')||'Fahrzeug',65));
+    result.set(car.id,{...car,name:safeString(car.name||[car.brand,car.model].filter(Boolean).join(' ')||'Fahrzeug',65)});
   }
   return result;
 }
@@ -960,8 +962,17 @@ async function vehicleMaintenanceCron(env){
     const when=[r.nextDate?'am '+r.nextDate:null,r.nextMileage!=null?'bei '+r.nextMileage+' km':null].filter(Boolean).join(' oder ');
     // Einmal pro Termin und Auslöseart, bei erneutem Bearbeiten neuer Termin neuer Schlüssel.
     const key='maintenance:'+id+':'+trigger+':'+String(r.nextDate||'')+':'+String(r.nextMileage??'');
-    const result=await sendEventOnce(env,household,key,'🔧 Wartung: '+String(car||'Auto'),label+' fällig '+when);
+    const result=await sendEventOnce(env,household,key,'🔧 Wartung: '+String(car?.name||'Auto'),label+' fällig '+when);
     if(result.status==='sent')sent++;
+  }
+  const dueTaxes = [...cars.values()].map(car => ({car, due:vehicleTaxReminder(car,berlinDay)}))
+    .filter(({due}) => due);
+  if(dueTaxes.length && (await getRules(env,household)).reminder){
+    for(const {car,due} of dueTaxes){
+      const amount=car.taxAmount==null?'':' ('+deCurrency(car.taxAmount)+' €)';
+      await sendEventOnce(env,household,'vehicle-tax:'+car.id+':'+due,
+        'Kfz-Steuer: '+car.name,'Zahlung'+amount+' fällig am '+deDay(due)+'.');
+    }
   }
   await env.PUSH_DEVICES.put('maintenance:cron:last',String(Date.now()));
   if(sent)console.log('Fahrzeug-Wartungserinnerungen versendet',sent);

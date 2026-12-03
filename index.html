@@ -1218,7 +1218,7 @@ html[data-theme="light"] .fuel-edit-panel{background:white}html[data-theme="ligh
       </div>
       <div class="hero-v94-meta">
         <div class="hero-v94-clock" id="headerClock" aria-label="Aktuelles Datum und Uhrzeit">Datum und Uhrzeit</div>
-        <div class="hero-v94-version">Version <strong>v186</strong> · 1.3.1.215<br><small>Letzte Änderung: 30.11.2026</small><div id="githubTokenHeader" class="token-header-status" aria-live="polite"><span class="token-state token-unknown">GitHub-Tokens: Datum fehlt</span></div></div>
+        <div class="hero-v94-version">Version <strong>v187</strong> · 1.3.1.216<br><small>Letzte Änderung: 03.12.2026</small><div id="githubTokenHeader" class="token-header-status" aria-live="polite"><span class="token-state token-unknown">GitHub-Tokens: Datum fehlt</span></div></div>
       </div>
     </header>
 
@@ -1230,12 +1230,31 @@ html[data-theme="light"] .fuel-edit-panel{background:white}html[data-theme="ligh
       <button class="main-nav-btn" type="button" data-group="readingsView">📊 Zählerstände</button>
       <button class="main-nav-btn" type="button" data-group="refillsView">🔥 Heizung</button>
       <button class="main-nav-btn" type="button" data-group="carsView">🚗 Auto</button>
+      <button class="main-nav-btn" type="button" data-group="insuranceView">🛡️ Versicherungen</button>
       <button class="main-nav-btn" type="button" data-group="spritpreiseView">⛽ Spritpreise</button>
       <button class="main-nav-btn" type="button" data-group="weatherView">🌤️ Wetter</button>
       <button class="main-nav-btn" type="button" data-group="firebaseView">⚙️ Einstellungen</button>
     </nav>
     <nav id="subTabs" class="subnav-v94" aria-label="Untermenü" hidden></nav>
 
+    <section id="insuranceView" class="view">
+      <section class="card wide">
+        <div class="card-head"><div><h2>Weitere Versicherungen</h2><p class="muted">Beiträge und nächste Zahlungen für diesen Haushalt. Speicherung in diesem Browser.</p></div></div>
+        <p id="insuranceTotal" aria-live="polite"></p>
+        <div id="insuranceList" class="list-stack"></div>
+      </section>
+      <section class="card wide">
+        <div class="card-head"><h2 id="insuranceFormTitle">Versicherung hinzufügen</h2></div>
+        <form id="insuranceForm" class="form-grid">
+          <label>Versicherung / Art<input name="name" maxlength="80" placeholder="z. B. Privathaftpflicht" required></label>
+          <label>Versicherer<input name="provider" maxlength="80"></label>
+          <label>Beitrag je Zahlung in €<input name="amount" type="number" min="0" step="0.01" required></label>
+          <label>Zahlungsrhythmus<select name="interval"><option value="12">Jährlich</option><option value="6">Halbjährlich</option><option value="3">Vierteljährlich</option><option value="1">Monatlich</option></select></label>
+          <label>Nächste Zahlung<input name="dueDate" type="date"></label>
+          <div class="form-actions span-12"><button class="btn primary" type="submit">Versicherung speichern</button><button class="btn ghost" type="reset">Neuer Eintrag</button></div>
+        </form>
+      </section>
+    </section>
     <section id="weatherView" class="view"><section class="card wide"><h2>🌤️ Wetterstationen</h2><div id="weatherHistory">Stationen werden geladen …</div></section></section>
     <section id="weatherSettingsView" class="view"><section class="card wide"><h2>🌡️ Wetterstationen verwalten</h2><p class="muted">Stationen, Grenzwerte und Benachrichtigungen. Die Messwerte werden vom ESP8266 alle 10 Minuten an den Cloudflare-Worker gesendet, auch wenn die App geschlossen ist.</p><div id="weatherSettings"></div></section></section>
     <section id="dashboardView" class="view active">
@@ -2077,6 +2096,12 @@ html[data-theme="light"] .fuel-edit-panel{background:white}html[data-theme="ligh
           <input id="carNote" type="text" maxlength="120" placeholder="optional" />
         </label>
 
+        <h3 class="span-12">Kfz-Steuer</h3>
+        <label>Jahresbetrag in €<input id="carTaxAmount" type="number" min="0" step="0.01"></label>
+        <label>Nächste Steuerzahlung<input id="carTaxDate" type="date"></label>
+        <label>Erinnerung in Tagen vor Fälligkeit<input id="carTaxLead" type="number" min="0" max="365" step="1" value="14"></label>
+        <label class="service-inline-check"><input id="carTaxRemind" type="checkbox"> Per Push an die Steuerzahlung erinnern</label>
+        <p class="muted span-12">Aus dem Zahlungstermin wird die jährliche Fälligkeit berechnet. Push setzt Firebase und aktivierte Erinnerungen voraus.</p>
         <label class="span-12"><span>Fahrzeugstatus</span><select id="carActive"><option value="active">Aktiv, für neue Tankungen/Ladungen auswählbar</option><option value="inactive">Archiviert, nur für historische Auswertungen</option></select></label>
         <div class="form-actions span-12">
           <button type="submit" class="btn primary" id="carSaveBtn">Auto speichern</button>
@@ -2085,6 +2110,18 @@ html[data-theme="light"] .fuel-edit-panel{background:white}html[data-theme="ligh
       </form>
 
       <div id="carList" class="list-stack" style="margin-top:14px;"></div>
+    </section>
+    <section id="carInsuranceCard" class="card wide">
+      <div class="card-head"><div><h2>Kfz-Versicherung</h2><p class="muted">Beitrag je Fahrzeug. Speicherung in diesem Browser.</p></div></div>
+      <form id="carInsuranceForm" class="form-grid">
+        <label>Fahrzeug<select name="car" required></select></label>
+        <label>Versicherer<input name="provider" maxlength="80"></label>
+        <label>Beitrag je Zahlung in €<input name="amount" type="number" min="0" step="0.01" required></label>
+        <label>Zahlungsrhythmus<select name="interval"><option value="12">Jährlich</option><option value="6">Halbjährlich</option><option value="3">Vierteljährlich</option><option value="1">Monatlich</option></select></label>
+        <label>Nächste Zahlung<input name="dueDate" type="date"></label>
+        <div class="form-actions span-12"><button class="btn primary" type="submit">Kfz-Versicherung speichern</button><button class="btn ghost" type="button" id="carInsuranceDelete">Eintrag löschen</button></div>
+      </form>
+      <p class="muted" id="carInsuranceSummary" aria-live="polite"></p>
     </section>
 
     <section id="pricePeriodCard" class="card wide">
@@ -2417,6 +2454,7 @@ html[data-theme="light"] .fuel-edit-panel{background:white}html[data-theme="ligh
   <script src="./forecast.js" defer></script>
   <script src="./weather.js?v=173" defer></script>
   <script type="module">
+    import { vehicleTaxDue, vehicleTaxToday } from "./vehicle-tax.mjs?v=187";
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-app.js";
     import { getMessaging, getToken, onMessage, deleteToken, isSupported } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-messaging.js";
     import {
@@ -2669,6 +2707,7 @@ html[data-theme="light"] .fuel-edit-panel{background:white}html[data-theme="ligh
       readingsView: [['📈 Zählerstände','readingsView'],['🔄 Zählerneustart','resetView'],['📊 Verbrauchsanalyse','analysisView']],
       refillsView: [['🔥 Anlage','heatingOverviewView'],['📋 Live-Werte','heatingLiveView'],['⚙️ Automatik','heatingSettingsView'],['🪣 Nachfüllen','refillsView'],['🏠 Pelletlager','pelletStoreView'],['📦 Sackgrößen','bagView'],['🏷️ Angebotsabfragen','offersView'],['🧾 Käufe','purchasesView']],
       carsView: [['⛽ Tanken','carsView'],['📍 Tankstellen','fuelStationsView'],['🔧 Wartung & Service','maintenanceView'],['🚙 Fahrzeugeinstellungen','carSettingsView']],
+      insuranceView: [['🛡️ Versicherungen','insuranceView']],
       spritpreiseView: [['⛽ Tankstellenpreise','spritpreiseView']],
       weatherView: [['📈 Diagramme','weatherView']],
       firebaseView: [['☁️ Firebase','firebaseView'],['🔔 Benachrichtigungen','notificationsView'],['💰 Preise','pricesView'],['💾 Backup','backupView'],['🌡️ Wetterstationen','weatherSettingsView'],['🎛️ Darstellung','displayView']]
@@ -2683,7 +2722,7 @@ html[data-theme="light"] .fuel-edit-panel{background:white}html[data-theme="ligh
       for(const [label,view] of options){
         const b=document.createElement('button');b.type='button';b.className='tab';b.dataset.view=view;b.textContent=label;sub.appendChild(b);
       }
-      sub.hidden=group==='dashboardView';
+      sub.hidden=group==='dashboardView'||group==='insuranceView';
       const selected=sub.querySelector(`[data-view="${target||options[0][1]}"]`) || sub.querySelector('.tab');
       // Hauptansicht ohne Klick auf verborgenes Menü aktivieren.
       const viewName=target||options[0][1];
@@ -2698,7 +2737,7 @@ html[data-theme="light"] .fuel-edit-panel{background:white}html[data-theme="ligh
     function prepareStructuredMenus(){
       const locations={
         firebaseView:['githubTokenExpiryPanel','firebaseSettingsCard'],notificationsView:['pushRulesPanel','pushTestPanel'],
-        carSettingsView:['carSettingsCard'],resetView:['resetCard'],
+        carSettingsView:['carSettingsCard','carInsuranceCard'],resetView:['resetCard'],
         bagView:['bagSizesCard'],offersView:['pelletMarketPriceCard'],
         purchasesView:['purchaseCard','purchaseHistoryCard'],
         pricesView:['pricePeriodCard','basePricesCard','currentPriceCard','priceHistoryCard']
@@ -3609,6 +3648,7 @@ async function loadMarketPrices(force = false) {
       
       els.carForm?.addEventListener("submit", handleCarSubmit);
       initService();
+      initInsurance();
         els.showLiveLocationBtn?.addEventListener("click", async () => {
           const gps = await getCurrentPositionSafe();
           if (gps) { stationGps = gps; renderSavedStationOptions(); }
@@ -5113,6 +5153,189 @@ function mapOverpassFuelStation(item) {
     function serviceExportPdf(){const car=state.cars.find(c=>c.id===serviceSelectedCarId);if(!car)return showToast('Bitte Fahrzeug auswählen.','error');const rows=serviceRows().sort((a,b)=>String(a.date).localeCompare(String(b.date)));if(!rows.length)return showToast('Noch keine Einträge vorhanden.','error');const pdf=new LocalReceiptPDF();let y=18;const line=(txt,bold=false)=>{pdf.setFont('helvetica',bold?'bold':'normal').setFontSize(bold?11:9);for(const part of pdf.splitTextToSize(String(txt),175)){if(y>272){pdf.addPage();y=18;}pdf.text(part,17,y);y+=5;}};line('VERBRAUCH ZUHAUSE - FAHRZEUG-SERVICEHEFT',true);line(car.name+' · '+(car.plate||'ohne Kennzeichen'));y+=5;for(const r of rows){if(y>245){pdf.addPage();y=18;}line(serviceDate(r.date)+' · '+(r.mileage==null?'':serviceNum(r.mileage)+' km · ')+(SERVICE_CATEGORIES[r.category]||'Wartung'),true);line(r.title||'');for(const t of r.tasks||[])line('  - '+t);if(r.category==='reifen'&&r.tireSlots)for(const [pos,id] of Object.entries(r.tireSlots))line('  '+pos+': Reifen '+((r.tireInventory||[]).find(t=>t.id===id)?.number||id));if(r.category==='bremsen')for(const c of r.brakeChanges||[])line('  '+c.pos+': '+[c.disc?'Scheibe':'',c.pad?'Belag':''].filter(Boolean).join(' + '));if(r.notes)line('Notiz: '+r.notes);if(r.nextDate||r.nextMileage!=null)line('Nächste Fälligkeit: '+(r.nextDate||'')+' / '+(r.nextMileage??'')+' km');if(r.totalCost)line('Kosten: '+serviceMoney(r.totalCost));if((r.photos||[]).length)line('Rechnungsfotos: '+r.photos.length+' in der App hinterlegt');y+=4;}line('ERFASSTE GESAMTKOSTEN: '+serviceMoney(rows.reduce((a,r)=>a+Number(r.totalCost||0),0)),true);pdf.save('Serviceheft_'+String(car.plate||car.name).replace(/[^a-z0-9_-]/gi,'_')+'.pdf');}
     function initService(){serviceEl('serviceBrakeChecks').innerHTML=Object.entries(SERVICE_POS).map(([pos,label])=>`<div class="service-slot"><strong>${label} (${pos})</strong><label class="service-inline-check"><input id="serviceBrake${pos}Disc" type="checkbox" /> Bremsscheibe erneuert</label><label class="service-inline-check"><input id="serviceBrake${pos}Pad" type="checkbox" /> Bremsbelag erneuert</label></div>`).join('');serviceEl('serviceWorkChecks').innerHTML=SERVICE_TASKS.map(t=>`<label class="service-check"><input type="checkbox" data-service-work-check value="${escapeHtml(t)}" /> ${escapeHtml(t)}</label>`).join('');const historyBlock=document.createElement('div');historyBlock.id='serviceModuleHistory';historyBlock.innerHTML='<h3 style="margin:24px 0 12px">Verlauf im gewählten Bereich</h3><div id="serviceFilteredHistory" class="list-stack"></div>';serviceEl('serviceModule').closest('section').appendChild(historyBlock);serviceResetForms();serviceEl('serviceModule').addEventListener('change',e=>{if(e.target.value==='reifen')serviceTirePageSelect('montage');serviceModuleSelect(e.target.value);});document.querySelectorAll('[data-service-tire-page-button]').forEach(btn=>btn.addEventListener('click',()=>serviceTirePageSelect(btn.dataset.serviceTirePageButton)));serviceTirePageSelect('montage');serviceEl('serviceCarSelect').addEventListener('change',e=>{serviceSelectedCarId=e.target.value;serviceResetForms();renderService();});for(const [id,fn,edit] of [['serviceTireForm',serviceTirePayload,'serviceTireEditId'],['serviceBrakeForm',serviceBrakePayload,'serviceBrakeEditId'],['serviceHuForm',serviceHuPayload,'serviceHuEditId'],['serviceWorkForm',serviceWorkPayload,'serviceWorkEditId'],['serviceCostForm',serviceCostPayload,'serviceCostEditId']])serviceEl(id).addEventListener('submit',e=>serviceSubmit(e,fn,edit));serviceEl('serviceTireForm').addEventListener('reset',()=>setTimeout(serviceRenderTireSlots,0));serviceEl('serviceTireCreateForm').addEventListener('submit',serviceCreateTire);serviceEl('serviceTireInventory').addEventListener('click',serviceRetireTire);serviceEl('serviceCostForm').addEventListener('reset',()=>{servicePendingPhotos=[];serviceRenderPhotoPreview();});serviceEl('serviceCostPhotos').addEventListener('change',serviceAddPhotos);serviceEl('servicePhotoPreview').addEventListener('click',e=>{const b=e.target.closest('[data-service-remove-photo]');if(!b)return;servicePendingPhotos.splice(Number(b.dataset.serviceRemovePhoto),1);serviceRenderPhotoPreview();});for(const id of ['serviceHistory','serviceFilteredHistory'])serviceEl(id).addEventListener('click',serviceHistoryClick);serviceEl('serviceExportPdf').addEventListener('click',serviceExportPdf);serviceEl('serviceCostTypeForm').addEventListener('submit',async e=>{e.preventDefault();const type=serviceEl('serviceNewCostType').value.trim();if(!type)return;if(serviceCostTypes().some(t=>t.toLowerCase()===type.toLowerCase()))return showToast('Kostenart bereits vorhanden.','error');state.settings.serviceCostTypes=[...(state.settings.serviceCostTypes||[]),type];try{if(state.firebaseEnabled)await saveSettingsToFirestore();else persistLocalSnapshot();serviceEl('serviceNewCostType').value='';renderService();showToast('Kostenart gespeichert.','success');}catch(err){showToast('Kostenart nicht gespeichert: '+err.message,'error');}});serviceEl('serviceCostTypesList').addEventListener('click',async e=>{const b=e.target.closest('[data-service-remove-type]');if(!b)return;state.settings.serviceCostTypes=(state.settings.serviceCostTypes||[]).filter(t=>t!==b.dataset.serviceRemoveType);try{if(state.firebaseEnabled)await saveSettingsToFirestore();else persistLocalSnapshot();renderService();}catch(err){showToast(err.message,'error');}});serviceModuleSelect('reifen');}
 
+    const insuranceKey = () => 'verbrauch-insurance-v1:' + state.householdId;
+
+    function insuranceData() {
+      const stored = loadJSON(insuranceKey(), null);
+      return {
+        cars: Object.assign(Object.create(null), stored?.cars || {}),
+        other: Array.isArray(stored?.other) ? stored.other : []
+      };
+    }
+
+    function storeInsurance(data) {
+      localStorage.setItem(insuranceKey(), JSON.stringify(data));
+    }
+
+    function insuranceAnnual(contract) {
+      return (Number(contract.amount) || 0) * 12 / (Number(contract.interval) || 12);
+    }
+
+    function insuranceInterval(contract) {
+      return ({12:'jährlich',6:'halbjährlich',3:'vierteljährlich',1:'monatlich'})[contract.interval] || 'jährlich';
+    }
+
+    function costDate(date) {
+      return date ? formatDateShort(date + 'T12:00:00') : '–';
+    }
+
+    function vehicleCostSummary(car, insurance, today) {
+      const lines = [];
+      const due = vehicleTaxDue(car.taxDueDate, today);
+      if (car.taxAmount != null) lines.push('Kfz-Steuer: ' + formatCurrency(car.taxAmount) + '/Jahr');
+      if (due) lines.push('Steuer fällig am ' + costDate(due));
+      if (due && car.taxRemind) lines.push('Push ' + (car.taxLeadDays ?? 14) + ' Tage vorher');
+      if (insurance) lines.push('Kfz-Versicherung: ' + formatCurrency(insuranceAnnual(insurance)) + '/Jahr');
+      if (car.taxAmount != null && insurance) {
+        lines.push('Fixkosten zusammen: ' + formatCurrency(Number(car.taxAmount) + insuranceAnnual(insurance)) + '/Jahr');
+      }
+      return escapeHtml(lines.join(' · '));
+    }
+
+    function insuranceFields(form) {
+      const fields = form.elements;
+      return {
+        provider: fields.provider.value.trim(),
+        amount: Number(fields.amount.value),
+        interval: Number(fields.interval.value),
+        dueDate: fields.dueDate.value
+      };
+    }
+
+    function fillInsuranceFields(form, contract) {
+      form.elements.provider.value = contract?.provider || '';
+      form.elements.amount.value = contract?.amount ?? '';
+      form.elements.interval.value = contract?.interval ?? 12;
+      form.elements.dueDate.value = contract?.dueDate || '';
+    }
+
+    function renderCarInsurance() {
+      const form = document.getElementById('carInsuranceForm');
+      const select = form.elements.car;
+      const previous = select.value;
+      const changed = form.dataset.household !== state.householdId;
+      if (changed) form.dataset.household = state.householdId;
+      select.replaceChildren(new Option('Bitte Fahrzeug auswählen', ''));
+      for (const car of state.cars) select.add(new Option(car.name + (car.plate ? ' · ' + car.plate : ''), car.id));
+      select.value = !changed && state.cars.some(car => car.id === previous) ? previous : '';
+      form.querySelector('[type=submit]').disabled = !select.value;
+      if (changed || select.value !== previous) refreshCarInsuranceEditor();
+    }
+
+    function refreshCarInsuranceEditor() {
+      const form = document.getElementById('carInsuranceForm');
+      const id = form.elements.car.value;
+      const contract = insuranceData().cars[id];
+      fillInsuranceFields(form, contract);
+      form.querySelector('[type=submit]').disabled = !id;
+      document.getElementById('carInsuranceDelete').disabled = !contract;
+      document.getElementById('carInsuranceSummary').textContent =
+        contract ? 'Jahresbeitrag: ' + formatCurrency(insuranceAnnual(contract)) : '';
+    }
+
+    function renderInsuranceList() {
+      const { other } = insuranceData();
+      const list = document.getElementById('insuranceList');
+      const form = document.getElementById('insuranceForm');
+      if (form.dataset.household !== state.householdId) {
+        form.reset();
+        form.dataset.household = state.householdId;
+      }
+      const annual = other.reduce((sum, item) => sum + insuranceAnnual(item), 0);
+      document.getElementById('insuranceTotal').textContent =
+        formatCurrency(annual) + ' pro Jahr · ' + formatCurrency(annual / 12) + ' pro Monat im Durchschnitt';
+      const ordered = [...other].sort((a,b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999'));
+      list.innerHTML = ordered.map(item => `
+        <div class="entry-item">
+          <div class="entry-main">
+            <div class="entry-topline"><span class="entry-type">${escapeHtml(item.name)}</span></div>
+            <div class="entry-value">${formatCurrency(item.amount)} ${insuranceInterval(item)}</div>
+            <div class="entry-note">${escapeHtml(item.provider || '')}
+              ${item.dueDate ? ' · Nächste Zahlung ' + escapeHtml(costDate(item.dueDate)) : ''}</div>
+          </div>
+          <div class="entry-actions">
+            <button type="button" class="btn ghost" data-insurance-edit="${escapeHtml(item.id)}">Bearbeiten</button>
+            <button type="button" class="btn ghost" data-insurance-delete="${escapeHtml(item.id)}">Löschen</button>
+          </div>
+        </div>`).join('') || '<div class="empty-state">Noch keine weiteren Versicherungen erfasst.</div>';
+    }
+
+    function initInsurance() {
+      const vehicleForm = document.getElementById('carInsuranceForm');
+      vehicleForm.elements.car.addEventListener('change', refreshCarInsuranceEditor);
+      vehicleForm.addEventListener('submit', event => {
+        event.preventDefault();
+        const id = vehicleForm.elements.car.value;
+        if (!state.cars.some(car => car.id === id)) return;
+        const data = insuranceData();
+        data.cars[id] = insuranceFields(vehicleForm);
+        try {
+          storeInsurance(data);
+          renderCars();
+          refreshCarInsuranceEditor();
+          showToast('Kfz-Versicherung gespeichert.', 'success');
+        } catch { showToast('Versicherung konnte nicht gespeichert werden.', 'error'); }
+      });
+      document.getElementById('carInsuranceDelete').addEventListener('click', () => {
+        const id = vehicleForm.elements.car.value;
+        const data = insuranceData();
+        if (!data.cars[id] || !confirm('Kfz-Versicherung aus der Übersicht löschen?')) return;
+        delete data.cars[id];
+        try {
+          storeInsurance(data);
+          renderCars();
+          refreshCarInsuranceEditor();
+        } catch { showToast('Versicherung konnte nicht gelöscht werden.', 'error'); }
+      });
+
+      const form = document.getElementById('insuranceForm');
+      const title = document.getElementById('insuranceFormTitle');
+      form.addEventListener('reset', () => {
+        delete form.dataset.editId;
+        title.textContent = 'Versicherung hinzufügen';
+      });
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        const name = form.elements.name.value.trim();
+        if (!name) return showToast('Bitte einen Versicherungsnamen eintragen.', 'error');
+        const data = insuranceData();
+        const id = form.dataset.editId || generateId();
+        const previous = data.other.findIndex(item => item.id === id);
+        const record = {id, name, ...insuranceFields(form)};
+        if (previous < 0) data.other.push(record);
+        else data.other[previous] = record;
+        try {
+          storeInsurance(data);
+          form.reset();
+          renderInsuranceList();
+          showToast('Versicherung gespeichert.', 'success');
+        } catch { showToast('Versicherung konnte nicht gespeichert werden.', 'error'); }
+      });
+      document.getElementById('insuranceList').addEventListener('click', event => {
+        const button = event.target.closest('button');
+        const id = button?.dataset.insuranceEdit || button?.dataset.insuranceDelete;
+        if (!id) return;
+        const data = insuranceData();
+        const item = data.other.find(entry => entry.id === id);
+        if (!item) return;
+        if (button.dataset.insuranceEdit) {
+          form.dataset.editId = id;
+          title.textContent = 'Versicherung bearbeiten';
+          form.elements.name.value = item.name;
+          fillInsuranceFields(form, item);
+          form.elements.name.focus();
+          return;
+        }
+        if (!confirm('Versicherung aus der Übersicht löschen?')) return;
+        data.other = data.other.filter(entry => entry.id !== id);
+        try {
+          storeInsurance(data);
+          if (form.dataset.editId === id) form.reset();
+          renderInsuranceList();
+        } catch { showToast('Versicherung konnte nicht gelöscht werden.', 'error'); }
+      });
+    }
+
     function isCarActive(car){ return car.active !== false; } // Bestehende Autos bleiben aktiv.
     function resetCarEditor(){
       els.carForm?.reset();
@@ -5125,6 +5348,10 @@ function mapOverpassFuelStation(item) {
       for(const [id,value] of Object.entries({carName:car.name,carPlate:car.plate,carFuelType:car.fuelType,carOwnership:car.ownership||'private',carCompanyName:car.companyName,carNote:car.note,carActive:isCarActive(car)?'active':'inactive'})){
         const field=document.getElementById(id);if(field)field.value=value||'';
       }
+      document.getElementById('carTaxAmount').value=car.taxAmount??'';
+      document.getElementById('carTaxDate').value=car.taxDueDate||'';
+      document.getElementById('carTaxLead').value=car.taxLeadDays??14;
+      document.getElementById('carTaxRemind').checked=car.taxRemind===true;
       document.getElementById('carSaveBtn').textContent='Änderungen speichern';
       els.carForm.scrollIntoView({behavior:'smooth',block:'start'});
     }
@@ -5141,11 +5368,15 @@ function mapOverpassFuelStation(item) {
     function renderCars() {
       if(!els.carList)return;
       renderCarOptions();renderAnalyticsCarOptions();renderChargeCarOptions();
+      renderCarInsurance();
       if(!state.cars.length){els.carList.innerHTML='<div class="empty-state">Noch keine Autos angelegt.</div>';return;}
       const ordered=[...state.cars].sort((a,b)=>Number(isCarActive(b))-Number(isCarActive(a)));
+      const insuranceByCar = insuranceData().cars;
+      const today = vehicleTaxToday();
       els.carList.innerHTML=ordered.map(car=>`<div class="entry-item ${isCarActive(car)?'':'car-archived'}">
         <div class="entry-main"><div class="entry-topline"><span class="entry-type">${escapeHtml(car.name)}</span><span class="entry-datetime">${isCarActive(car)?'🟢 Aktiv':'📁 Archiviert'} · ${escapeHtml(car.fuelType||'')}</span></div>
-        <div class="entry-value">${car.plate?escapeHtml(car.plate):'Kein Kennzeichen'}</div><div class="entry-note">${car.note?escapeHtml(car.note):'Keine Notiz'}</div></div>
+        <div class="entry-value">${car.plate?escapeHtml(car.plate):'Kein Kennzeichen'}</div><div class="entry-note">${car.note?escapeHtml(car.note):'Keine Notiz'}</div>
+        <div class="entry-note">${vehicleCostSummary(car,insuranceByCar[car.id],today)}</div></div>
         <div class="entry-actions"><button type="button" class="btn ghost" data-car-edit="${car.id}">✎ Bearbeiten</button><button type="button" class="btn ghost" data-car-toggle="${car.id}">${isCarActive(car)?'Archivieren':'Aktivieren'}</button><button class="icon-btn" type="button" data-car-delete="${car.id}" title="Löschen">🗑️</button></div>
       </div>`).join('');
       els.carList.querySelectorAll('[data-car-edit]').forEach(b=>b.addEventListener('click',()=>editCar(b.dataset.carEdit)));
@@ -6469,7 +6700,12 @@ function renderFuelStats() {
       const name=els.carName?.value?.trim()||'',plate=els.carPlate?.value?.trim()||'';
       if(!name)return showToast('Bitte einen Auto-Namen eingeben.','error');
       if(state.cars.some(c=>c.id!==editId&&(c.name||'').trim().toLowerCase()===name.toLowerCase()&&(c.plate||'').trim().toLowerCase()===plate.toLowerCase()))return showToast('Dieses Auto ist bereits vorhanden.','error');
-      const payload={name,plate,fuelType:els.carFuelType.value,ownership:els.carOwnership.value,companyName:els.carCompanyName.value.trim(),note:els.carNote.value.trim(),active:document.getElementById('carActive').value==='active'};
+      const taxAmount=toNumber(document.getElementById('carTaxAmount').value);
+      const taxDueDate=document.getElementById('carTaxDate').value;
+      const taxLeadDays=Number(document.getElementById('carTaxLead').value || 14);
+      const taxRemind=document.getElementById('carTaxRemind').checked;
+      if(taxRemind&&!vehicleTaxDue(taxDueDate,vehicleTaxToday()))return showToast('Bitte für die Steuererinnerung ein gültiges Zahlungsdatum eingeben.','error');
+      const payload={name,plate,fuelType:els.carFuelType.value,ownership:els.carOwnership.value,companyName:els.carCompanyName.value.trim(),note:els.carNote.value.trim(),active:document.getElementById('carActive').value==='active',taxAmount,taxDueDate,taxLeadDays,taxRemind};
       try{
         if(editId){
           if(state.firebaseEnabled)await updateDoc(doc(state.db,householdBasePath()+'/cars/'+editId),payload);
@@ -7222,7 +7458,7 @@ async function updateRecord(kind, id, payload) {
       try { renderPelletPriceComparisons(); } catch (e) { console.error("renderPelletPriceComparisons", e); }
       try { renderSettingsSummary(); } catch (e) { console.error("renderSettingsSummary", e); }
       try { renderSavedStationOptions(); } catch (e) { console.error("renderSavedStationOptions", e); }
-      try { renderCars(); } catch (e) { console.error("renderCars", e); }
+      try { renderCars(); renderInsuranceList(); } catch (e) { console.error("renderCars / Versicherungen", e); }
       try { renderService(); } catch (e) { console.error("renderService", e); }
       try { renderChargeEntries(); } catch (e) { console.error("renderChargeEntries", e); }
       try { renderPelletInventoryStats(); } catch (e) { console.error("renderPelletInventoryStats", e); }
@@ -8539,7 +8775,7 @@ async function updateRecord(kind, id, payload) {
       const btn=els.exportBackupBtn;
       if(btn){btn.disabled=true;btn.textContent='Sicherung wird erstellt …';}
       try{
-        const payload={format:'verbrauch-zuhause-backup',schemaVersion:2,appVersion:'v186',exportedAt:new Date().toISOString(),householdId:state.householdId||null,source:state.firebaseEnabled?'firestore':'local',collections:{},settings:null,bagSizes:structuredClone(state.bagSizes),localPreferences:{theme:document.documentElement.dataset.theme||'dark',lastBagSize:localStorage.getItem(LOCAL_KEYS.lastBagSize)}};
+        const payload={format:'verbrauch-zuhause-backup',schemaVersion:2,appVersion:'v187',exportedAt:new Date().toISOString(),householdId:state.householdId||null,source:state.firebaseEnabled?'firestore':'local',collections:{},settings:null,bagSizes:structuredClone(state.bagSizes),localPreferences:{theme:document.documentElement.dataset.theme||'dark',lastBagSize:localStorage.getItem(LOCAL_KEYS.lastBagSize),insurance:insuranceData()}};
         if(state.firebaseEnabled){
           if(!state.db)throw new Error('Firestore-Verbindung nicht bereit.');
           for(const key of BACKUP_COLLECTIONS_V94){const result=await getDocs(collection(state.db,`${householdBasePath()}/${key}`));payload.collections[key]=result.docs.map(mapFirestoreDoc);}
@@ -8619,6 +8855,22 @@ async function updateRecord(kind, id, payload) {
           state.settings=mergeSettings(data.settings);
         }
         state.bagSizes=normalizeBagSizes(data.bagSizes);
+        if(data.preferences.insurance){
+          const existing=insuranceData();
+          const restored=data.preferences.insurance;
+          const contracts=new Map(existing.other.map(item=>[item.id,item]));
+          if(Array.isArray(restored.other))for(const item of restored.other){
+            if(item && typeof item.id==='string' && typeof item.name==='string' && Number.isFinite(item.amount))contracts.set(item.id,item);
+          }
+          if(restored.cars && typeof restored.cars==='object' && !Array.isArray(restored.cars)){
+            for(const [id,item] of Object.entries(restored.cars)){
+              if(Object.hasOwn(existing.cars,id)||state.cars.some(car=>car.id===id)||data.data.cars.some(car=>car.id===id)){
+                if(item && Number.isFinite(item.amount))existing.cars[id]=item;
+              }
+            }
+          }
+          storeInsurance({cars:existing.cars,other:[...contracts.values()]});
+        }
         if(data.preferences.lastBagSize)localStorage.setItem(LOCAL_KEYS.lastBagSize,String(data.preferences.lastBagSize));
         if(['light','dark'].includes(data.preferences.theme)){document.documentElement.dataset.theme=data.preferences.theme;localStorage.setItem('verbrauch-theme-v1',data.preferences.theme);document.getElementById('themeSelectV94').value=data.preferences.theme;document.getElementById('appThemeColor')?.setAttribute('content',data.preferences.theme==='light'?'#f4f7fc':'#0f172a');}
         persistLocalSnapshot();renderAll();

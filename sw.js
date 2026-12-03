@@ -1,7 +1,7 @@
-const CACHE_NAME = "verbrauch-app-v186";
+const CACHE_NAME = "verbrauch-app-v187";
 
 const urlsToCache = [
-  "./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./push-badge-72.png"
+  "./", "./index.html", "./vehicle-tax.mjs?v=187", "./manifest.json", "./icon-192.png", "./icon-512.png", "./push-badge-72.png"
 ];
 
 self.addEventListener("push", (event) => {
