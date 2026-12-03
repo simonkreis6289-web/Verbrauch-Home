@@ -1211,10 +1211,11 @@ html[data-theme="light"] .fuel-edit-panel{background:white}html[data-theme="ligh
     .hero-v94-brand { display:flex; gap:12px; align-items:flex-start; }
     .hero-v94-brand .app-menu-toggle { flex:none; width:42px; height:42px; padding:0; display:grid; place-items:center; font-size:1.28rem; line-height:1; }
     .hero-v94-brand-text { min-width:0; }
-    .payment-rules { display:grid; gap:12px; margin-top:14px; }
-    .payment-rule-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr)); gap:10px; align-items:end; }
-    .payment-rules fieldset { min-width:0; border:1px solid var(--line); border-radius:12px; padding:12px; }
-    .payment-rules legend { padding:0 6px; font-weight:700; }
+    .payment-rules { margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--line); }
+    .payment-rules .push-rules-heading h3 { margin: 0; font-size: 1.15rem; }
+    .payment-rule-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; align-items:end; }
+    .payment-rule-grid label { min-width:0; }
+    .payment-rule-grid input { width:100%; min-width:0; }
     .app-menu-dialog {
       position: fixed;
       inset: 0 auto 0 0;
@@ -1315,7 +1316,7 @@ html[data-theme="light"] .fuel-edit-panel{background:white}html[data-theme="ligh
       </div>
       <div class="hero-v94-meta">
         <div class="hero-v94-clock" id="headerClock" aria-label="Aktuelles Datum und Uhrzeit">Datum und Uhrzeit</div>
-        <div class="hero-v94-version">Version <strong>v189</strong> · 1.3.1.218<br><small>Letzte Änderung: 03.12.2026</small><div id="githubTokenHeader" class="token-header-status" aria-live="polite"><span class="token-state token-unknown">GitHub-Tokens: Datum fehlt</span></div></div>
+        <div class="hero-v94-version">Version <strong>v190</strong> · 1.3.1.219<br><small>Letzte Änderung: 03.12.2026</small><div id="githubTokenHeader" class="token-header-status" aria-live="polite"><span class="token-state token-unknown">GitHub-Tokens: Datum fehlt</span></div></div>
       </div>
     </header>
 
@@ -2081,7 +2082,7 @@ html[data-theme="light"] .fuel-edit-panel{background:white}html[data-theme="ligh
     <section class="card glass wide push-rule-panel" id="pushRulesPanel">
       <div class="push-rules-heading">
         <div><div class="push-rules-eyebrow">Benachrichtigungen · Zeitplan</div><h2>Meine Push-Regeln 🔔</h2>
-          <p>Steuere, welche Meldungen deine Geräte erreichen. Gespeicherte Regeln gelten für den gesamten Haushalt, auch wenn die App geschlossen ist.</p></div>
+          <p>Diese Regeln gelten für alle Geräte im Haushalt, auch wenn die App geschlossen ist.</p></div>
         <div class="push-rules-summary"><span class="push-rules-chip">🏠 Haushaltweit</span><span class="push-rules-chip is-on" id="pushRulesActiveCount">4 von 4 aktiv</span></div>
       </div>
       <div class="push-rules-grid-v89">
@@ -2116,6 +2117,49 @@ html[data-theme="light"] .fuel-edit-panel{background:white}html[data-theme="ligh
         <div class="push-rules-actions"><button type="button" id="pushRulesLoad" class="btn ghost">↻ Vom Server laden</button><button type="button" id="pushRulesSave" class="btn primary">✓ Regeln speichern</button></div>
       </div>
       <div id="pushRulesStatus" class="push-rules-message" data-state="info" role="status" aria-live="polite"><span class="push-rules-message-icon" aria-hidden="true">ℹ️</span><span class="push-rules-message-text">Noch keine Serverregeln geladen. Die sichtbaren Schalter sind zunächst Vorschlagswerte.</span></div>
+      <form id="devicePaymentForm" class="payment-rules" aria-labelledby="devicePaymentTitle">
+        <div class="push-rules-heading">
+          <div>
+            <h3 id="devicePaymentTitle">Zahlungserinnerungen</h3>
+            <p>Vorlauf und Uhrzeit (Deutschland) für jedes Gerät separat einstellen.</p>
+          </div>
+          <div class="push-rules-summary"><span class="push-rules-chip">📱 Dieses Gerät</span></div>
+        </div>
+        <div class="push-rules-grid-v89">
+          <div class="push-rule-v89">
+            <div class="push-rule-top">
+              <span class="push-rule-icon blue" aria-hidden="true">🚗</span>
+              <span class="push-rule-content"><strong>Kfz-Steuer</strong><small>Erinnert dich an die nächste Kfz-Steuerzahlung.</small></span>
+            </div>
+            <div class="payment-rule-grid">
+              <label>Tage vor Zahlung<input name="taxLead" type="number" min="0" max="365" value="14" required></label>
+              <label>Uhrzeit<input name="taxTime" type="time" value="09:00" required></label>
+            </div>
+            <label class="push-rule-bottom">
+              <span class="push-rule-state"><span class="push-rule-state-on">Aktiviert</span><span class="push-rule-state-off">Deaktiviert</span></span>
+              <input class="push-switch" name="taxEnabled" type="checkbox" aria-label="Kfz-Steuer: Push-Erinnerung aktivieren">
+            </label>
+          </div>
+          <div class="push-rule-v89">
+            <div class="push-rule-top">
+              <span class="push-rule-icon purple" aria-hidden="true">🛡️</span>
+              <span class="push-rule-content"><strong>Versicherungsbeiträge</strong><small>Erinnert dich an fällige Beiträge für deine Versicherungen.</small></span>
+            </div>
+            <div class="payment-rule-grid">
+              <label>Tage vor Zahlung<input name="insuranceLead" type="number" min="0" max="365" value="14" required></label>
+              <label>Uhrzeit<input name="insuranceTime" type="time" value="09:00" required></label>
+            </div>
+            <label class="push-rule-bottom">
+              <span class="push-rule-state"><span class="push-rule-state-on">Aktiviert</span><span class="push-rule-state-off">Deaktiviert</span></span>
+              <input class="push-switch" name="insuranceEnabled" type="checkbox" aria-label="Versicherungsbeiträge: Push-Erinnerung aktivieren">
+            </label>
+          </div>
+        </div>
+        <div class="push-rules-footer">
+          <p class="push-rules-note" id="devicePaymentStatus" role="status"></p>
+          <div class="push-rules-actions"><button type="submit" class="btn primary">✓ Geräteregeln speichern</button></div>
+        </div>
+      </form>
     </section>
 
     <section class="card glass wide" id="pushTestPanel">
@@ -2140,26 +2184,6 @@ html[data-theme="light"] .fuel-edit-panel{background:white}html[data-theme="ligh
             <button type="button" class="btn ghost" id="pushSendBtn">Test-Push an alle Geräte</button>
           </div>
         </details>
-        <form id="devicePaymentForm" class="payment-rules">
-          <h3>Zahlungserinnerungen auf diesem Gerät</h3>
-          <p class="muted">Uhrzeit für Deutschland. Bei eingeschaltetem Push wird je Fälligkeit einmal erinnert.</p>
-          <fieldset><legend>Kfz-Steuer</legend>
-            <div class="payment-rule-grid">
-              <label class="service-inline-check"><input name="taxEnabled" type="checkbox"> Push aktiv</label>
-              <label>Tage vor Zahlung<input name="taxLead" type="number" min="0" max="365" value="14" required></label>
-              <label>Uhrzeit<input name="taxTime" type="time" value="09:00" required></label>
-            </div>
-          </fieldset>
-          <fieldset><legend>Versicherungsbeiträge</legend>
-            <div class="payment-rule-grid">
-              <label class="service-inline-check"><input name="insuranceEnabled" type="checkbox"> Push aktiv</label>
-              <label>Tage vor Zahlung<input name="insuranceLead" type="number" min="0" max="365" value="14" required></label>
-              <label>Uhrzeit<input name="insuranceTime" type="time" value="09:00" required></label>
-            </div>
-          </fieldset>
-          <div><button type="submit" class="btn primary">Erinnerungen für dieses Gerät speichern</button></div>
-          <p class="muted" id="devicePaymentStatus" role="status"></p>
-        </form>
         <div id="pushStatus" class="push-state" role="status" aria-live="polite">Push ist noch nicht eingerichtet.</div>
       </div>
     </section>
@@ -9233,7 +9257,7 @@ async function updateRecord(kind, id, payload) {
       const btn=els.exportBackupBtn;
       if(btn){btn.disabled=true;btn.textContent='Sicherung wird erstellt …';}
       try{
-        const payload={format:'verbrauch-zuhause-backup',schemaVersion:2,appVersion:'v189',exportedAt:new Date().toISOString(),householdId:state.householdId||null,source:state.firebaseEnabled?'firestore':'local',collections:{},settings:null,bagSizes:structuredClone(state.bagSizes),localPreferences:{theme:document.documentElement.dataset.theme||'dark',lastBagSize:localStorage.getItem(LOCAL_KEYS.lastBagSize),insurance:insuranceData()}};
+        const payload={format:'verbrauch-zuhause-backup',schemaVersion:2,appVersion:'v190',exportedAt:new Date().toISOString(),householdId:state.householdId||null,source:state.firebaseEnabled?'firestore':'local',collections:{},settings:null,bagSizes:structuredClone(state.bagSizes),localPreferences:{theme:document.documentElement.dataset.theme||'dark',lastBagSize:localStorage.getItem(LOCAL_KEYS.lastBagSize),insurance:insuranceData()}};
         if(state.firebaseEnabled){
           if(!state.db)throw new Error('Firestore-Verbindung nicht bereit.');
           for(const key of BACKUP_COLLECTIONS_V94){const result=await getDocs(collection(state.db,`${householdBasePath()}/${key}`));payload.collections[key]=result.docs.map(mapFirestoreDoc);}
