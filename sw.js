@@ -1,4 +1,4 @@
-const CACHE_NAME = "verbrauch-app-v196";
+const CACHE_NAME = "verbrauch-app-v197";
 
 const urlsToCache = [
   "./", "./index.html", "./vehicle-tax.mjs?v=187", "./manifest.json", "./icon-192.png", "./icon-512.png", "./push-badge-72.png"
