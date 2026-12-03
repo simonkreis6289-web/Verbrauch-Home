@@ -1,3 +1,4 @@
+import { householdDeviceRequest } from "./household-device.mjs";
 import { vehicleTaxReminder } from "./vehicle-tax.mjs";
 
 /** Verbrauch Zuhause: Cloudflare Worker + KV + FCM HTTP v1. */
@@ -183,6 +184,23 @@ if(new URL(req.url).pathname==='/fuel-prices'){
   //  Browser-Origin streng prüfen; vertrauenswürdige Serverjobs senden keinen Origin-Header.*
   //  Der Geheimcode wird für beide Varianten unmittelbar danach zwingend geprüft.*
   if(origin&&!headers['Access-Control-Allow-Origin'])return respond({error:'Origin nicht erlaubt'},403,headers);
+  const householdRoute = new URL(req.url).pathname;
+  if(householdRoute.startsWith('/household/')){
+    const reply = (data,status=200) => respond(data,status,{...headers,'Cache-Control':'no-store'});
+    if(!env.PUSH_DEVICES||!env.PUSH_SECRET)return reply({error:'Haushaltsdienst nicht eingerichtet'},503);
+    try {
+      const input=await req.json();
+      if(!input || typeof input!=='object')return reply({error:'Ungültige Anfrage'},400);
+      return await householdDeviceRequest({
+        route:householdRoute,input,kv:env.PUSH_DEVICES,secret:env.PUSH_SECRET,
+        bearer:(req.headers.get('Authorization')||'').replace(/^Bearer\s+/i,''),
+        compare:compareSecret,hash:weatherHash,reply
+      });
+    } catch (error) {
+      console.error('Haushaltsdienst:', householdRoute, error?.name);
+      return reply({error:'Haushaltsdienst vorübergehend nicht verfügbar'},503);
+    }
+  }
   if(!env.PUSH_SECRET||!env.FCM_CLIENT_EMAIL||!env.FCM_PRIVATE_KEY||!env.FCM_PROJECT_ID||!env.PUSH_DEVICES)return respond({error:'Server nicht eingerichtet'},503,headers);
   const authorized=await compareSecret((req.headers.get('Authorization')||'').replace(/^Bearer\s+/i,''),env.PUSH_SECRET);
   if(!authorized)return respond({error:'Push-Zugangscode falsch'},401,headers);

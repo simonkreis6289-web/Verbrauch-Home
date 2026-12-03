@@ -1207,9 +1207,98 @@ html[data-theme="light"] .fuel-edit-panel{background:white}html[data-theme="ligh
 <style>
 .analysis-filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:20px 0}.analysis-filters label{display:flex;flex-direction:column;gap:6px;flex:1 1 160px}.analysis-filters input,.analysis-filters select{width:100%}.analysis-table-scroll{width:100%;overflow-x:auto;margin-top:16px}.analysis-table{width:100%;border-collapse:collapse;min-width:760px;font-size:.9rem}.analysis-table th,.analysis-table td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.analysis-table th{color:var(--muted);font-weight:700}.analysis-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin:18px 0}.analysis-stats>div{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card-solid)}.analysis-stats small{display:block;color:var(--muted);margin-bottom:7px}.analysis-stats strong{font-size:1.15rem}
 </style>
+<style>
+    .app-menu-toggle { margin-bottom: 10px; }
+    .app-menu-dialog {
+      position: fixed;
+      inset: 0 auto 0 0;
+      margin: 0;
+      width: min(350px, 90vw);
+      max-width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      max-height: 100dvh;
+      padding: 18px;
+      border: 0;
+      border-right: 1px solid var(--line);
+      color: var(--text);
+      background: var(--card-solid);
+      box-shadow: 12px 0 42px rgba(0,0,0,.24);
+      overflow-y: auto;
+    }
+    .app-menu-dialog::backdrop { background: rgba(15,23,42,.53); }
+    .app-menu-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; gap:10px; }
+    .app-menu-head h2 { margin:0; font-size:1.15rem; }
+    .app-menu-links { display:grid; gap:5px; }
+    .app-menu-group { border-radius:10px; }
+    .app-menu-group button {
+      width:100%;
+      padding:11px 12px;
+      border:1px solid transparent;
+      border-radius:9px;
+      background:transparent;
+      color:var(--text);
+      font:inherit;
+      text-align:left;
+      cursor:pointer;
+    }
+    .app-menu-group > button { display:flex; justify-content:space-between; align-items:center; font-weight:750; }
+    .app-menu-group > button[aria-expanded]::after { content:'›'; }
+    .app-menu-group > button[aria-expanded="true"]::after { transform:rotate(90deg); }
+    .app-menu-group button:hover,.app-menu-group .selected,.app-menu-group [aria-current="page"] {
+      background:rgba(56,189,248,.15);
+      border-color:var(--line);
+    }
+    .app-menu-children { display:grid; gap:3px; margin:4px 0 6px 12px; padding-left:8px; border-left:1px solid var(--line); }
+    .app-menu-children[hidden] { display:none; }
+    .app-menu-children button { font-size:.91rem; }
+    .insurance-overview { display: grid; gap: 18px; }
+    .insurance-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .insurance-kpi {
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(56,189,248,.09);
+    }
+    .insurance-kpi small { display: block; color: var(--muted); font-weight: 650; }
+    .insurance-kpi strong { display: block; margin-top: 5px; font-size: clamp(1.05rem,2.1vw,1.65rem); overflow-wrap: anywhere; }
+    .insurance-filter { max-width: 320px; }
+    .insurance-contracts { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,255px),1fr)); gap: 12px; }
+    .insurance-contract {
+      position: relative;
+      min-width: 0;
+      display: grid;
+      gap: 10px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--insurance-color);
+      border-radius: 12px;
+      background: var(--card-solid);
+    }
+    .insurance-contract h3 { margin: 0; overflow-wrap: anywhere; }
+    .insurance-contract .insurance-provider { margin: 3px 0 0; color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
+    .insurance-contract .insurance-price { display:flex; align-items:baseline; gap:7px; flex-wrap:wrap; }
+    .insurance-price strong { font-size: 1.15rem; }
+    .insurance-price small { color: var(--muted); }
+    .insurance-contract dl { margin: 0; display: grid; gap: 6px; font-size: .84rem; }
+    .insurance-contract dl div { display:flex; justify-content:space-between; flex-wrap:wrap; gap:4px 10px; }
+    .insurance-contract dt { color: var(--muted); }
+    .insurance-contract dd { margin:0; font-weight:600; overflow-wrap:anywhere; }
+    .insurance-contract .entry-actions { justify-content: flex-start; flex-wrap: wrap; }
+    @media (max-width: 480px) { .insurance-kpi { padding:9px; } .insurance-kpi small { font-size:.72rem; } .insurance-kpi strong { font-size:1rem; } }
+</style>
 <link rel="stylesheet" href="heating-ui.css?v=185"><script src="heating-ui.js?v=185"></script></head>
 <body>
   <div class="app-shell">
+    <button type="button" class="btn secondary app-menu-toggle" id="appMenuToggle" aria-haspopup="dialog" aria-controls="appMenuDialog" aria-expanded="false">☰ Menü</button>
+    <dialog class="app-menu-dialog" id="appMenuDialog" aria-labelledby="appMenuTitle">
+      <div class="app-menu-head">
+        <h2 id="appMenuTitle">Menü</h2>
+        <button type="button" class="btn ghost" id="appMenuClose" aria-label="Menü schließen">✕</button>
+      </div>
+      <nav class="app-menu-links" id="mainTabs" aria-label="Hauptnavigation"></nav>
+    </dialog>
     <header class="hero hero-v94">
       <div class="hero-v94-brand">
         <p class="eyebrow">VERBRAUCH ZUHAUSE · HAUSHALTSDASHBOARD</p>
@@ -1218,36 +1307,34 @@ html[data-theme="light"] .fuel-edit-panel{background:white}html[data-theme="ligh
       </div>
       <div class="hero-v94-meta">
         <div class="hero-v94-clock" id="headerClock" aria-label="Aktuelles Datum und Uhrzeit">Datum und Uhrzeit</div>
-        <div class="hero-v94-version">Version <strong>v187</strong> · 1.3.1.216<br><small>Letzte Änderung: 03.12.2026</small><div id="githubTokenHeader" class="token-header-status" aria-live="polite"><span class="token-state token-unknown">GitHub-Tokens: Datum fehlt</span></div></div>
+        <div class="hero-v94-version">Version <strong>v188</strong> · 1.3.1.217<br><small>Letzte Änderung: 03.12.2026</small><div id="githubTokenHeader" class="token-header-status" aria-live="polite"><span class="token-state token-unknown">GitHub-Tokens: Datum fehlt</span></div></div>
       </div>
     </header>
 
     <section id="forecastPanel" class="forecast-panel" data-display-key="forecast"><div class="forecast-title"><h2>🌤️ Wettervorhersage · 48 Stunden</h2><small id="forecastUpdated">Lade gespeicherte Vorhersage …</small></div><div id="forecastBody" class="forecast-days"></div><div id="forecastAstro" class="forecast-astro"></div><details class="forecast-hourly"><summary>48-Stunden-Vorhersage in 2-Stunden-Schritten anzeigen</summary><div id="forecastHours" class="forecast-hours"></div></details><small class="forecast-credit">Wetterdaten: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></small></section>
     <section id="weatherOverview" class="weather-overview" data-display-key="stations" hidden></section>
 
-    <nav class="tabs nav-v94" id="mainTabs" aria-label="Hauptnavigation">
-      <button class="main-nav-btn selected" type="button" data-group="dashboardView">🏠 Übersicht</button>
-      <button class="main-nav-btn" type="button" data-group="readingsView">📊 Zählerstände</button>
-      <button class="main-nav-btn" type="button" data-group="refillsView">🔥 Heizung</button>
-      <button class="main-nav-btn" type="button" data-group="carsView">🚗 Auto</button>
-      <button class="main-nav-btn" type="button" data-group="insuranceView">🛡️ Versicherungen</button>
-      <button class="main-nav-btn" type="button" data-group="spritpreiseView">⛽ Spritpreise</button>
-      <button class="main-nav-btn" type="button" data-group="weatherView">🌤️ Wetter</button>
-      <button class="main-nav-btn" type="button" data-group="firebaseView">⚙️ Einstellungen</button>
-    </nav>
-    <nav id="subTabs" class="subnav-v94" aria-label="Untermenü" hidden></nav>
-
     <section id="insuranceView" class="view">
-      <section class="card wide">
-        <div class="card-head"><div><h2>Weitere Versicherungen</h2><p class="muted">Beiträge und nächste Zahlungen für diesen Haushalt. Speicherung in diesem Browser.</p></div></div>
-        <p id="insuranceTotal" aria-live="polite"></p>
-        <div id="insuranceList" class="list-stack"></div>
+      <section class="card wide insurance-overview">
+        <div class="card-head"><div><h2>Weitere Versicherungen</h2><p class="muted">Beiträge und nächste Zahlungen für diesen Haushalt.</p></div></div>
+        <p class="muted" id="insuranceSyncStatus" role="status">Für die Synchronisierung unter Einstellungen → Benachrichtigungen mit dem Haushalt verbinden.</p>
+        <label class="insurance-filter">Versicherungsnehmer filtern
+          <select id="insuranceHolderFilter"><option value="">Alle Versicherungsnehmer</option></select>
+        </label>
+        <div id="insuranceTotal" class="insurance-kpis" aria-live="polite">
+          <div class="insurance-kpi"><small>Jahresbeiträge</small><strong id="insuranceYearTotal">–</strong></div>
+          <div class="insurance-kpi"><small>Ø pro Monat</small><strong id="insuranceMonthTotal">–</strong></div>
+          <div class="insurance-kpi"><small>Verträge</small><strong id="insuranceContractCount">–</strong></div>
+        </div>
+        <div id="insuranceList" class="insurance-contracts"></div>
       </section>
       <section class="card wide">
         <div class="card-head"><h2 id="insuranceFormTitle">Versicherung hinzufügen</h2></div>
+        <datalist id="insuranceHolders"></datalist>
         <form id="insuranceForm" class="form-grid">
           <label>Versicherung / Art<input name="name" maxlength="80" placeholder="z. B. Privathaftpflicht" required></label>
           <label>Versicherer<input name="provider" maxlength="80"></label>
+          <label>Versicherungsnehmer<input name="holder" list="insuranceHolders" maxlength="80" placeholder="Auswählen oder Namen eingeben"></label>
           <label>Beitrag je Zahlung in €<input name="amount" type="number" min="0" step="0.01" required></label>
           <label>Zahlungsrhythmus<select name="interval"><option value="12">Jährlich</option><option value="6">Halbjährlich</option><option value="3">Vierteljährlich</option><option value="1">Monatlich</option></select></label>
           <label>Nächste Zahlung<input name="dueDate" type="date"></label>
@@ -2030,10 +2117,11 @@ html[data-theme="light"] .fuel-edit-panel{background:white}html[data-theme="ligh
         <div class="settings-grid">
           <label>Push-Server-Adresse<input id="pushEndpoint" type="url" readonly title="Fest in der App hinterlegt" placeholder="https://verbrauch-push.deinname.workers.dev" autocomplete="url"><small>Fest hinterlegt, auch nach App-Updates</small></label>
           <label>Firebase Web-Push-Schlüssel (VAPID, öffentlich, fest hinterlegt)<input id="pushVapid" type="text" readonly title="Öffentlicher Schlüssel fest in der App hinterlegt" placeholder="Öffentlicher VAPID-Schlüssel" autocomplete="off"></label>
-          <label>Push-Zugangscode<input id="pushCode" type="password" placeholder="Geheimer Zugangscode" autocomplete="off"><small>Wird nicht im Browser gespeichert. Nach Neuladen bei Bedarf erneut eingeben.</small></label>
+          <label>Push-Zugangscode<input id="pushCode" type="password" placeholder="Geheimer Zugangscode" autocomplete="off"><small>Für die einmalige Geräteverbindung und die Push-Verwaltung. Der Code selbst wird nicht gespeichert.</small></label>
         </div>
         <p class="push-helper" style="margin-top:10px">🔔 Für ein Android-Pop-up muss die Benachrichtigungskategorie dieser App auf <strong>Warnend</strong> stehen und <strong>Als Pop-up anzeigen</strong> aktiviert sein. Das Einschalten des Displays lässt sich durch eine Web-App nicht erzwingen.</p>
         <div class="push-actions">
+          <button type="button" class="btn ghost" id="linkHouseholdDevice">Gerät mit Haushalt verbinden</button>
           <button type="button" class="btn secondary" id="pushSubscribeBtn">🔔 Dieses Gerät anmelden</button>
           <button type="button" class="btn primary" id="pushSendBtn">📣 Test-Push an alle Geräte</button>
           <button type="button" class="btn ghost" id="pushUnsubscribeBtn">Gerät abmelden</button>
@@ -2112,10 +2200,11 @@ html[data-theme="light"] .fuel-edit-panel{background:white}html[data-theme="ligh
       <div id="carList" class="list-stack" style="margin-top:14px;"></div>
     </section>
     <section id="carInsuranceCard" class="card wide">
-      <div class="card-head"><div><h2>Kfz-Versicherung</h2><p class="muted">Beitrag je Fahrzeug. Speicherung in diesem Browser.</p></div></div>
+      <div class="card-head"><div><h2>Kfz-Versicherung</h2><p class="muted">Beitrag je Fahrzeug. Die Synchronisierung nutzt die Geräteverbindung des Haushalts.</p></div></div>
       <form id="carInsuranceForm" class="form-grid">
         <label>Fahrzeug<select name="car" required></select></label>
         <label>Versicherer<input name="provider" maxlength="80"></label>
+          <label>Versicherungsnehmer<input name="holder" list="insuranceHolders" maxlength="80" placeholder="Auswählen oder Namen eingeben"></label>
         <label>Beitrag je Zahlung in €<input name="amount" type="number" min="0" step="0.01" required></label>
         <label>Zahlungsrhythmus<select name="interval"><option value="12">Jährlich</option><option value="6">Halbjährlich</option><option value="3">Vierteljährlich</option><option value="1">Monatlich</option></select></label>
         <label>Nächste Zahlung<input name="dueDate" type="date"></label>
@@ -2712,28 +2801,92 @@ html[data-theme="light"] .fuel-edit-panel{background:white}html[data-theme="ligh
       weatherView: [['📈 Diagramme','weatherView']],
       firebaseView: [['☁️ Firebase','firebaseView'],['🔔 Benachrichtigungen','notificationsView'],['💰 Preise','pricesView'],['💾 Backup','backupView'],['🌡️ Wetterstationen','weatherSettingsView'],['🎛️ Darstellung','displayView']]
     };
-    let currentNavGroupV94='dashboardView';
+    const NAV_TITLES = {
+      dashboardView:'🏠 Übersicht',readingsView:'📊 Zählerstände',refillsView:'🔥 Heizung',
+      carsView:'🚗 Auto',insuranceView:'🛡️ Versicherungen',spritpreiseView:'⛽ Spritpreise',
+      weatherView:'🌤️ Wetter',firebaseView:'⚙️ Einstellungen'
+    };
+    let activeNavigationGroup='dashboardView';
+
     function openNavGroupV94(group, target){
       const options=NAV_GROUPS_V94[group]||NAV_GROUPS_V94.dashboardView;
-      currentNavGroupV94=group;
-      document.querySelectorAll('#mainTabs .main-nav-btn').forEach(b=>b.classList.toggle('selected',b.dataset.group===group));
-      const sub=document.getElementById('subTabs');
-      sub.replaceChildren();
-      for(const [label,view] of options){
-        const b=document.createElement('button');b.type='button';b.className='tab';b.dataset.view=view;b.textContent=label;sub.appendChild(b);
+      const viewName=options.find(([,view])=>view===target)?.[1]||options[0][1];
+      activeNavigationGroup=group;
+      for(const button of els.mainTabs.querySelectorAll('button')){
+        button.classList.toggle('selected', button.dataset.group === group);
+        if(button.dataset.view === viewName) button.setAttribute('aria-current','page');
+        else button.removeAttribute('aria-current');
       }
-      sub.hidden=group==='dashboardView'||group==='insuranceView';
-      const selected=sub.querySelector(`[data-view="${target||options[0][1]}"]`) || sub.querySelector('.tab');
-      // Hauptansicht ohne Klick auf verborgenes Menü aktivieren.
-      const viewName=target||options[0][1];
-      sub.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===viewName));
       els.views.forEach(v=>v.classList.toggle('active',v.id===viewName));
       window.weatherViewOpened?.(viewName);
       if(viewName==='fuelStationsView') renderManagedFuelStations();
       if(viewName==='maintenanceView') renderService();
+      if(viewName==='insuranceView'||viewName==='carSettingsView') void refreshInsurance().catch(() => {});
       if(viewName==='carsView') { setTimeout(()=>{renderFuelMap();refreshFuelMapSize();void refreshStationGps();},150); }
       if(viewName==='spritpreiseView') { void loadLiveFuelPrices(); setTimeout(()=>liveFuelMap?.invalidateSize(),150); }
     }
+    function setupAppMenu(){
+      const dialog=document.getElementById('appMenuDialog');
+      const toggle=document.getElementById('appMenuToggle');
+      const showGroup=group=>{
+        for(const button of els.mainTabs.querySelectorAll('button[aria-expanded]')){
+          const expanded=button.dataset.group===group;
+          button.setAttribute('aria-expanded',String(expanded));
+          document.getElementById(button.getAttribute('aria-controls')).hidden=!expanded;
+        }
+      };
+      const go=(group,view)=>{
+        openNavGroupV94(group,view);
+        dialog.close();
+      };
+      for(const [group, pages] of Object.entries(NAV_GROUPS_V94)){
+        const section=document.createElement('div');
+        section.className='app-menu-group';
+        const heading=document.createElement('button');
+        heading.type='button';
+        heading.dataset.group=group;
+        heading.textContent=NAV_TITLES[group];
+        section.append(heading);
+        if(pages.length===1){
+          heading.dataset.view=pages[0][1];
+          heading.onclick=()=>go(group,pages[0][1]);
+        } else {
+          const children=document.createElement('div');
+          children.className='app-menu-children';
+          children.id='menu-pages-'+group;
+          children.hidden=true;
+          heading.setAttribute('aria-controls',children.id);
+          heading.setAttribute('aria-expanded','false');
+          heading.onclick=()=>showGroup(heading.getAttribute('aria-expanded')==='true'?'':group);
+          for(const [label,view] of pages){
+            const button=document.createElement('button');
+            button.type='button';
+            button.textContent=label;
+            button.dataset.view=view;
+            button.onclick=()=>go(group,view);
+            children.append(button);
+          }
+          section.append(children);
+        }
+        els.mainTabs.append(section);
+      }
+      toggle.onclick=()=>{
+        showGroup(activeNavigationGroup);
+        dialog.showModal();
+        toggle.setAttribute('aria-expanded','true');
+      };
+      document.getElementById('appMenuClose').onclick=()=>dialog.close();
+      dialog.addEventListener('click',event=>{
+        if(event.target!==dialog)return;
+        const rect=dialog.getBoundingClientRect();
+        if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)dialog.close();
+      });
+      dialog.addEventListener('close',()=>{
+        toggle.setAttribute('aria-expanded','false');
+        toggle.focus({preventScroll:true});
+      });
+    }
+
     function prepareStructuredMenus(){
       const locations={
         firebaseView:['githubTokenExpiryPanel','firebaseSettingsCard'],notificationsView:['pushRulesPanel','pushTestPanel'],
@@ -2746,7 +2899,7 @@ html[data-theme="light"] .fuel-edit-panel{background:white}html[data-theme="ligh
         const grid=document.getElementById(view+'Grid');if(!grid)continue;
         for(const id of ids){const card=document.getElementById(id);if(card)grid.appendChild(card);}
       }
-      document.querySelectorAll('#mainTabs .main-nav-btn').forEach(btn=>btn.addEventListener('click',()=>openNavGroupV94(btn.dataset.group)));
+      setupAppMenu();
       openNavGroupV94('dashboardView');
       const clock=document.getElementById('headerClock');
       const refreshClock=()=>{if(clock)clock.textContent=new Intl.DateTimeFormat('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Berlin'}).format(new Date())+' Uhr';};
@@ -2998,6 +3151,14 @@ html[data-theme="light"] .fuel-edit-panel{background:white}html[data-theme="ligh
       else updateFirebaseStatus();
       // Vordergrund-Push nach jedem Start aktivieren, ohne erneute Registrierung.
       void enablePushWhileOpen();
+      void refreshLinkedPush();
+      void refreshInsurance().catch(() => {});
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          void refreshLinkedPush();
+          void refreshInsurance().catch(() => {});
+        }
+      });
     }
 
 
@@ -3384,6 +3545,8 @@ async function loadMarketPrices(force = false) {
       }
       els.newHouseholdId.value = "";
       renderHouseholdOptions();
+      void refreshLinkedPush();
+      void refreshInsurance().catch(() => {});
     }
 
     async function handlePricePeriodSubmit(event) {
@@ -3562,7 +3725,6 @@ async function loadMarketPrices(force = false) {
     }
 
     function registerEvents() {
-      document.getElementById("subTabs")?.addEventListener("click", handleTabClick);
       document.getElementById('openPelletStore')?.addEventListener('click',()=>openNavGroupV94('refillsView','pelletStoreView'));
       document.getElementById('pelletBaselineForm')?.addEventListener('submit',handlePelletBaselineSave);
       document.getElementById('pelletAdjustmentForm')?.addEventListener('submit',handlePelletAdjustmentSave);
@@ -3777,6 +3939,60 @@ function formatStationShort(station) {
     const PUSH_ENDPOINT = 'https://verbrauch-push.simonkreis6289.workers.dev';
     const PUSH_VAPID = 'BCifuRnuLzoDL5f7jnfgv-cWdtHNAeN4QD5BaAYtHAcBgYn69JGvksIaOsZX-daVnL7bC_vRFP2pSvzqKpWxR3I';
     let pushMessaging = null;
+    const linkedDeviceKey = home => 'verbrauch-device-link-v1:' + home;
+
+    function linkedDevice(home = state.householdId) {
+      return loadJSON(linkedDeviceKey(home), null);
+    }
+
+    async function deviceRequest(path, payload = {}, home = state.householdId, code) {
+      const credential = code || linkedDevice(home)?.token;
+      if (!credential) throw new Error('Bitte dieses Gerät zuerst mit dem Haushalt verbinden.');
+      const response = await fetch(PUSH_ENDPOINT + '/household/' + path, {
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':'Bearer ' + credential},
+        body:JSON.stringify({household:home,deviceId:pushDeviceId(),...payload})
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'Haushaltsdienst meldet HTTP ' + response.status);
+      return result;
+    }
+
+    async function linkDevice(home) {
+      const field = document.getElementById('pushCode');
+      const code = field.value.trim();
+      if (!code && linkedDevice(home)) return;
+      if (!code) throw new Error('Bitte den Push-Zugangscode für die einmalige Verbindung eingeben.');
+      const result = await deviceRequest('link', {}, home, code);
+      if (!/^[a-f0-9]{64}$/.test(result.token || '')) throw new Error('Der Haushaltsdienst hat keinen Geräteschlüssel geliefert.');
+      const previous = linkedDevice(home);
+      localStorage.setItem(linkedDeviceKey(home),JSON.stringify({token:result.token,push:previous?.push === true}));
+      if (home === state.householdId) field.value = '';
+    }
+
+    let pushRefreshBusy = false;
+    async function refreshLinkedPush() {
+      const home = state.householdId;
+      const link = linkedDevice(home);
+      if (!link?.push || pushRefreshBusy || !state.app || window.Notification?.permission !== 'granted') return;
+      const checkedKey = linkedDeviceKey(home) + ':checked';
+      if (Date.now() - Number(localStorage.getItem(checkedKey) || 0) < 60 * 60 * 1000) return;
+      pushRefreshBusy = true;
+      try {
+        const sw = await pushPrepareMessaging(false);
+        const token = await getToken(pushMessaging,{vapidKey:PUSH_VAPID,serviceWorkerRegistration:sw});
+        if (!token || linkedDevice(home)?.token !== link.token || !linkedDevice(home)?.push) return;
+        const last = loadJSON(linkedDeviceKey(home) + ':push', null);
+        if (last?.token !== token || Date.now() - (last?.at || 0) >= 86400000) {
+          await deviceRequest('push/register',{token},home);
+          localStorage.setItem(linkedDeviceKey(home) + ':push',JSON.stringify({token,at:Date.now()}));
+        }
+        localStorage.setItem(checkedKey,String(Date.now()));
+      } catch (error) {
+        if (state.householdId === home) pushStatus('Push-Anmeldung prüfen: ' + error.message,true);
+      } finally { pushRefreshBusy = false; }
+    }
+
     let pushForegroundListener = false;
     let pushKnownToken = null;
 
@@ -3852,9 +4068,15 @@ function formatStationShort(station) {
         const sw=await pushPrepareMessaging();
         const token=await getToken(pushMessaging,{vapidKey:vapid,serviceWorkerRegistration:sw});
         if(!token)throw new Error('Firebase hat keinen Push-Token zurückgegeben.');
-        const result=await pushRequest('/register',{deviceId:pushDeviceId(),token});
+        const home = state.householdId;
+        await linkDevice(home);
+        await deviceRequest('push/register',{token},home);
+        const link = linkedDevice(home);
+        localStorage.setItem(linkedDeviceKey(home),JSON.stringify({...link,push:true}));
+        localStorage.setItem(linkedDeviceKey(home)+':push',JSON.stringify({token,at:Date.now()}));
         pushKnownToken=token;
-        pushStatus('✅ Gerät angemeldet. Aktuell '+(result.devices??'?')+' Gerät(e) im Haushalt registriert.');
+        pushStatus('✅ Gerät angemeldet. Push-Empfang bleibt nach einem Neustart aktiv.');
+        void refreshInsurance(home).catch(() => {});
       }catch(error){console.error('Push-Anmeldung:',error);pushStatus('❌ '+error.message,true);}
     }
     async function sendPushTest(){
@@ -3867,10 +4089,19 @@ function formatStationShort(station) {
     }
     async function unregisterPushDevice(){
       try{
-        const result=await pushRequest('/unregister',{deviceId:pushDeviceId()});
+        const home = state.householdId;
+        const link = linkedDevice(home);
+        if (link) {
+          await deviceRequest('push/unregister',{},home);
+          localStorage.setItem(linkedDeviceKey(home),JSON.stringify({...link,push:false}));
+          localStorage.removeItem(linkedDeviceKey(home)+':push');
+          localStorage.removeItem(linkedDeviceKey(home)+':checked');
+        } else {
+          await pushRequest('/unregister',{deviceId:pushDeviceId()});
+        }
         if(pushMessaging){try{await deleteToken(pushMessaging);}catch(e){console.warn('Token löschen:',e);}}
         pushKnownToken=null;
-        pushStatus('Gerät abgemeldet. '+(result.devices??'?')+' Gerät(e) verbleiben.');
+        pushStatus('Dieses Gerät wurde vom Push-Empfang abgemeldet.');
       }catch(error){pushStatus('❌ '+error.message,true);}
     }
     // v86: Push-Regeln liegen zentral beim authentifizierten Cloudflare Worker.
@@ -4197,10 +4428,25 @@ function formatStationShort(station) {
     function registerPushTest(){
       document.getElementById('pushEndpoint').value=PUSH_ENDPOINT;
       document.getElementById('pushVapid').value=PUSH_VAPID;
+      document.getElementById('linkHouseholdDevice').addEventListener('click',async event => {
+        const button = event.currentTarget;
+        button.disabled = true;
+        const home = state.householdId;
+        try {
+          await linkDevice(home);
+          await refreshInsurance(home);
+          pushStatus('Gerät verbunden. Versicherungen werden für diesen Haushalt synchronisiert.');
+        } catch (error) { pushStatus(error.message,true); }
+        finally { button.disabled = false; }
+      });
       document.getElementById('pushSubscribeBtn')?.addEventListener('click',registerPushDevice);
       document.getElementById('pushSendBtn')?.addEventListener('click',sendPushTest);
       document.getElementById('pushUnsubscribeBtn')?.addEventListener('click',unregisterPushDevice);
-      if('Notification' in window&&Notification.permission==='granted')pushStatus('Berechtigung vorhanden. Falls noch nicht geschehen, dieses Gerät anmelden.');
+      if (linkedDevice()?.push && window.Notification?.permission === 'granted') {
+        pushStatus('Dieses Gerät ist für Push angemeldet.');
+      } else if (window.Notification?.permission === 'granted') {
+        pushStatus('Berechtigung vorhanden. Dieses Gerät bei Bedarf einmal anmelden.');
+      }
     }
 
     function registerServiceWorker() {
@@ -4209,13 +4455,6 @@ function formatStationShort(station) {
           navigator.serviceWorker.register("./sw.js").catch((err) => console.error("SW-Fehler:", err));
         });
       }
-    }
-
-    function handleTabClick(event){
-      const button=event.target.closest('#subTabs .tab');
-      if(!button)return;
-      const view=button.dataset.view;
-      openNavGroupV94(currentNavGroupV94,view);
     }
 
     function syncQuickNowUi() {
@@ -5153,18 +5392,90 @@ function mapOverpassFuelStation(item) {
     function serviceExportPdf(){const car=state.cars.find(c=>c.id===serviceSelectedCarId);if(!car)return showToast('Bitte Fahrzeug auswählen.','error');const rows=serviceRows().sort((a,b)=>String(a.date).localeCompare(String(b.date)));if(!rows.length)return showToast('Noch keine Einträge vorhanden.','error');const pdf=new LocalReceiptPDF();let y=18;const line=(txt,bold=false)=>{pdf.setFont('helvetica',bold?'bold':'normal').setFontSize(bold?11:9);for(const part of pdf.splitTextToSize(String(txt),175)){if(y>272){pdf.addPage();y=18;}pdf.text(part,17,y);y+=5;}};line('VERBRAUCH ZUHAUSE - FAHRZEUG-SERVICEHEFT',true);line(car.name+' · '+(car.plate||'ohne Kennzeichen'));y+=5;for(const r of rows){if(y>245){pdf.addPage();y=18;}line(serviceDate(r.date)+' · '+(r.mileage==null?'':serviceNum(r.mileage)+' km · ')+(SERVICE_CATEGORIES[r.category]||'Wartung'),true);line(r.title||'');for(const t of r.tasks||[])line('  - '+t);if(r.category==='reifen'&&r.tireSlots)for(const [pos,id] of Object.entries(r.tireSlots))line('  '+pos+': Reifen '+((r.tireInventory||[]).find(t=>t.id===id)?.number||id));if(r.category==='bremsen')for(const c of r.brakeChanges||[])line('  '+c.pos+': '+[c.disc?'Scheibe':'',c.pad?'Belag':''].filter(Boolean).join(' + '));if(r.notes)line('Notiz: '+r.notes);if(r.nextDate||r.nextMileage!=null)line('Nächste Fälligkeit: '+(r.nextDate||'')+' / '+(r.nextMileage??'')+' km');if(r.totalCost)line('Kosten: '+serviceMoney(r.totalCost));if((r.photos||[]).length)line('Rechnungsfotos: '+r.photos.length+' in der App hinterlegt');y+=4;}line('ERFASSTE GESAMTKOSTEN: '+serviceMoney(rows.reduce((a,r)=>a+Number(r.totalCost||0),0)),true);pdf.save('Serviceheft_'+String(car.plate||car.name).replace(/[^a-z0-9_-]/gi,'_')+'.pdf');}
     function initService(){serviceEl('serviceBrakeChecks').innerHTML=Object.entries(SERVICE_POS).map(([pos,label])=>`<div class="service-slot"><strong>${label} (${pos})</strong><label class="service-inline-check"><input id="serviceBrake${pos}Disc" type="checkbox" /> Bremsscheibe erneuert</label><label class="service-inline-check"><input id="serviceBrake${pos}Pad" type="checkbox" /> Bremsbelag erneuert</label></div>`).join('');serviceEl('serviceWorkChecks').innerHTML=SERVICE_TASKS.map(t=>`<label class="service-check"><input type="checkbox" data-service-work-check value="${escapeHtml(t)}" /> ${escapeHtml(t)}</label>`).join('');const historyBlock=document.createElement('div');historyBlock.id='serviceModuleHistory';historyBlock.innerHTML='<h3 style="margin:24px 0 12px">Verlauf im gewählten Bereich</h3><div id="serviceFilteredHistory" class="list-stack"></div>';serviceEl('serviceModule').closest('section').appendChild(historyBlock);serviceResetForms();serviceEl('serviceModule').addEventListener('change',e=>{if(e.target.value==='reifen')serviceTirePageSelect('montage');serviceModuleSelect(e.target.value);});document.querySelectorAll('[data-service-tire-page-button]').forEach(btn=>btn.addEventListener('click',()=>serviceTirePageSelect(btn.dataset.serviceTirePageButton)));serviceTirePageSelect('montage');serviceEl('serviceCarSelect').addEventListener('change',e=>{serviceSelectedCarId=e.target.value;serviceResetForms();renderService();});for(const [id,fn,edit] of [['serviceTireForm',serviceTirePayload,'serviceTireEditId'],['serviceBrakeForm',serviceBrakePayload,'serviceBrakeEditId'],['serviceHuForm',serviceHuPayload,'serviceHuEditId'],['serviceWorkForm',serviceWorkPayload,'serviceWorkEditId'],['serviceCostForm',serviceCostPayload,'serviceCostEditId']])serviceEl(id).addEventListener('submit',e=>serviceSubmit(e,fn,edit));serviceEl('serviceTireForm').addEventListener('reset',()=>setTimeout(serviceRenderTireSlots,0));serviceEl('serviceTireCreateForm').addEventListener('submit',serviceCreateTire);serviceEl('serviceTireInventory').addEventListener('click',serviceRetireTire);serviceEl('serviceCostForm').addEventListener('reset',()=>{servicePendingPhotos=[];serviceRenderPhotoPreview();});serviceEl('serviceCostPhotos').addEventListener('change',serviceAddPhotos);serviceEl('servicePhotoPreview').addEventListener('click',e=>{const b=e.target.closest('[data-service-remove-photo]');if(!b)return;servicePendingPhotos.splice(Number(b.dataset.serviceRemovePhoto),1);serviceRenderPhotoPreview();});for(const id of ['serviceHistory','serviceFilteredHistory'])serviceEl(id).addEventListener('click',serviceHistoryClick);serviceEl('serviceExportPdf').addEventListener('click',serviceExportPdf);serviceEl('serviceCostTypeForm').addEventListener('submit',async e=>{e.preventDefault();const type=serviceEl('serviceNewCostType').value.trim();if(!type)return;if(serviceCostTypes().some(t=>t.toLowerCase()===type.toLowerCase()))return showToast('Kostenart bereits vorhanden.','error');state.settings.serviceCostTypes=[...(state.settings.serviceCostTypes||[]),type];try{if(state.firebaseEnabled)await saveSettingsToFirestore();else persistLocalSnapshot();serviceEl('serviceNewCostType').value='';renderService();showToast('Kostenart gespeichert.','success');}catch(err){showToast('Kostenart nicht gespeichert: '+err.message,'error');}});serviceEl('serviceCostTypesList').addEventListener('click',async e=>{const b=e.target.closest('[data-service-remove-type]');if(!b)return;state.settings.serviceCostTypes=(state.settings.serviceCostTypes||[]).filter(t=>t!==b.dataset.serviceRemoveType);try{if(state.firebaseEnabled)await saveSettingsToFirestore();else persistLocalSnapshot();renderService();}catch(err){showToast(err.message,'error');}});serviceModuleSelect('reifen');}
 
-    const insuranceKey = () => 'verbrauch-insurance-v1:' + state.householdId;
+    const insuranceKey = (home = state.householdId) => 'verbrauch-insurance-v1:' + home;
+    const sharedInsuranceKey = home => insuranceKey(home) + ':shared';
 
-    function insuranceData() {
-      const stored = loadJSON(insuranceKey(), null);
+    function readInsurance(key) {
+      const stored = loadJSON(key, null);
       return {
         cars: Object.assign(Object.create(null), stored?.cars || {}),
         other: Array.isArray(stored?.other) ? stored.other : []
       };
     }
 
-    function storeInsurance(data) {
-      localStorage.setItem(insuranceKey(), JSON.stringify(data));
+    function insuranceData(home = state.householdId) {
+      return readInsurance(localStorage.getItem(sharedInsuranceKey(home)) !== null
+        ? sharedInsuranceKey(home) : insuranceKey(home));
+    }
+
+    function storeInsurance(data, home = state.householdId) {
+      const key = linkedDevice(home) ? sharedInsuranceKey(home) : insuranceKey(home);
+      localStorage.setItem(key,JSON.stringify(data));
+    }
+
+    const insuranceLoads = new Map();
+    const pendingInsuranceWrites = new Map();
+
+    function patchInsurance(data, kind, id, contract) {
+      if (kind === 'car') {
+        if (contract) data.cars[id] = contract;
+        else delete data.cars[id];
+      } else {
+        data.other = data.other.filter(item => item.id !== id);
+        if (contract) data.other.push({...contract,id});
+      }
+    }
+
+    function refreshInsurance(home = state.householdId) {
+      if (!linkedDevice(home)) return Promise.resolve();
+      if (insuranceLoads.has(home)) return insuranceLoads.get(home);
+      const sync = (async () => {
+        const copied = [];
+        const migratedKey = insuranceKey(home) + ':migrated';
+        if (!localStorage.getItem(migratedKey)) {
+          const legacy = readInsurance(insuranceKey(home));
+          const records = [
+            ...Object.entries(legacy.cars).map(([id,contract]) => ({kind:'car',id,contract})),
+            ...legacy.other.map(contract => ({kind:'other',id:contract.id,contract}))
+          ];
+          for (const record of records) {
+            const result = await deviceRequest('insurance/write',{...record,operation:'import'},home);
+            if (result.imported) copied.push(record);
+          }
+        }
+        const data = await deviceRequest('insurance/list',{},home);
+        for (const {kind,id,contract} of copied) patchInsurance(data,kind,id,contract);
+        const recent = pendingInsuranceWrites.get(home);
+        for (const [key,record] of recent || []) {
+          if (record.until > Date.now()) patchInsurance(data,record.kind,record.id,record.contract);
+          else recent.delete(key);
+        }
+        storeInsurance(data,home);
+        localStorage.setItem(migratedKey,'1');
+        if (home === state.householdId) {
+          renderCars();
+          renderInsuranceList();
+          const status = document.getElementById('insuranceSyncStatus');
+          status.textContent = 'Mit dem Haushalt synchronisiert.';
+        }
+      })().catch(error => {
+        if (home === state.householdId) document.getElementById('insuranceSyncStatus').textContent = error.message;
+        throw error;
+      }).finally(() => insuranceLoads.delete(home));
+      insuranceLoads.set(home,sync);
+      return sync;
+    }
+
+    async function changeInsurance(data, kind, id, contract, home) {
+      if (linkedDevice(home)) {
+        await refreshInsurance(home);
+        await deviceRequest('insurance/write',{kind,id,contract,operation:contract?'save':'delete'},home);
+        if (!pendingInsuranceWrites.has(home)) pendingInsuranceWrites.set(home,new Map());
+        pendingInsuranceWrites.get(home).set(kind+':'+id,{kind,id,contract,until:Date.now()+65000});
+        data = insuranceData(home);
+        patchInsurance(data,kind,id,contract);
+      }
+      storeInsurance(data,home);
     }
 
     function insuranceAnnual(contract) {
@@ -5196,6 +5507,7 @@ function mapOverpassFuelStation(item) {
       const fields = form.elements;
       return {
         provider: fields.provider.value.trim(),
+        holder: fields.holder.value.trim(),
         amount: Number(fields.amount.value),
         interval: Number(fields.interval.value),
         dueDate: fields.dueDate.value
@@ -5204,6 +5516,7 @@ function mapOverpassFuelStation(item) {
 
     function fillInsuranceFields(form, contract) {
       form.elements.provider.value = contract?.provider || '';
+      form.elements.holder.value = contract?.holder || '';
       form.elements.amount.value = contract?.amount ?? '';
       form.elements.interval.value = contract?.interval ?? 12;
       form.elements.dueDate.value = contract?.dueDate || '';
@@ -5234,56 +5547,77 @@ function mapOverpassFuelStation(item) {
     }
 
     function renderInsuranceList() {
-      const { other } = insuranceData();
+      const { cars, other } = insuranceData();
       const list = document.getElementById('insuranceList');
       const form = document.getElementById('insuranceForm');
       if (form.dataset.household !== state.householdId) {
         form.reset();
         form.dataset.household = state.householdId;
       }
-      const annual = other.reduce((sum, item) => sum + insuranceAnnual(item), 0);
-      document.getElementById('insuranceTotal').textContent =
-        formatCurrency(annual) + ' pro Jahr · ' + formatCurrency(annual / 12) + ' pro Monat im Durchschnitt';
-      const ordered = [...other].sort((a,b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999'));
-      list.innerHTML = ordered.map(item => `
-        <div class="entry-item">
-          <div class="entry-main">
-            <div class="entry-topline"><span class="entry-type">${escapeHtml(item.name)}</span></div>
-            <div class="entry-value">${formatCurrency(item.amount)} ${insuranceInterval(item)}</div>
-            <div class="entry-note">${escapeHtml(item.provider || '')}
-              ${item.dueDate ? ' · Nächste Zahlung ' + escapeHtml(costDate(item.dueDate)) : ''}</div>
+      const filter = document.getElementById('insuranceHolderFilter');
+      const selected = filter.value;
+      const holders = [...new Set([...other, ...Object.values(cars)].map(item => item.holder).filter(Boolean))]
+        .sort((a,b) => a.localeCompare(b,'de'));
+      document.getElementById('insuranceHolders').replaceChildren(...holders.map(name => new Option(name,name)));
+      filter.replaceChildren(new Option('Alle Versicherungsnehmer',''),
+        ...holders.map(name => new Option(name,'holder:'+name)),
+        new Option('Ohne Versicherungsnehmer','unassigned'));
+      if ([...filter.options].some(option => option.value === selected)) filter.value = selected;
+      const visible = other.filter(item => !filter.value ||
+        (item.holder ? 'holder:'+item.holder : 'unassigned') === filter.value);
+      const annual = visible.reduce((sum, item) => sum + insuranceAnnual(item), 0);
+      document.getElementById('insuranceYearTotal').textContent = formatCurrency(annual);
+      document.getElementById('insuranceMonthTotal').textContent = formatCurrency(annual/12);
+      document.getElementById('insuranceContractCount').textContent = String(visible.length);
+      const colors = ['#38bdf8','#22c55e','#f59e0b','#a78bfa'];
+      const ordered = [...visible].sort((a,b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999'));
+      list.innerHTML = ordered.map((item,index) => `
+        <article class="insurance-contract" style="--insurance-color:${colors[index % colors.length]}">
+          <div><h3>${escapeHtml(item.name)}</h3>
+            ${item.provider ? '<p class="insurance-provider">'+escapeHtml(item.provider)+'</p>' : ''}
           </div>
+          <div class="insurance-price"><strong>${formatCurrency(item.amount)}</strong><small>${insuranceInterval(item)}</small></div>
+          <dl>
+            <div><dt>Versicherungsnehmer</dt><dd>${escapeHtml(item.holder || '–')}</dd></div>
+            <div><dt>Nächste Zahlung</dt><dd>${escapeHtml(costDate(item.dueDate))}</dd></div>
+          </dl>
           <div class="entry-actions">
             <button type="button" class="btn ghost" data-insurance-edit="${escapeHtml(item.id)}">Bearbeiten</button>
             <button type="button" class="btn ghost" data-insurance-delete="${escapeHtml(item.id)}">Löschen</button>
           </div>
-        </div>`).join('') || '<div class="empty-state">Noch keine weiteren Versicherungen erfasst.</div>';
+        </article>`).join('') || '<div class="empty-state">'+
+          (other.length ? 'Für diese Auswahl sind keine Verträge erfasst.' : 'Noch keine weiteren Versicherungen erfasst.')+'</div>';
     }
 
     function initInsurance() {
+      document.getElementById('insuranceHolderFilter').addEventListener('change',renderInsuranceList);
       const vehicleForm = document.getElementById('carInsuranceForm');
       vehicleForm.elements.car.addEventListener('change', refreshCarInsuranceEditor);
-      vehicleForm.addEventListener('submit', event => {
+      vehicleForm.addEventListener('submit', async event => {
         event.preventDefault();
         const id = vehicleForm.elements.car.value;
         if (!state.cars.some(car => car.id === id)) return;
         const data = insuranceData();
-        data.cars[id] = insuranceFields(vehicleForm);
+        const contract = insuranceFields(vehicleForm);
+        data.cars[id] = contract;
+        const home = state.householdId;
         try {
-          storeInsurance(data);
+          await changeInsurance(data,'car',id,contract,home);
           renderCars();
+          renderInsuranceList();
           refreshCarInsuranceEditor();
           showToast('Kfz-Versicherung gespeichert.', 'success');
         } catch { showToast('Versicherung konnte nicht gespeichert werden.', 'error'); }
       });
-      document.getElementById('carInsuranceDelete').addEventListener('click', () => {
+      document.getElementById('carInsuranceDelete').addEventListener('click', async () => {
         const id = vehicleForm.elements.car.value;
         const data = insuranceData();
         if (!data.cars[id] || !confirm('Kfz-Versicherung aus der Übersicht löschen?')) return;
         delete data.cars[id];
         try {
-          storeInsurance(data);
+          await changeInsurance(data,'car',id,null,state.householdId);
           renderCars();
+          renderInsuranceList();
           refreshCarInsuranceEditor();
         } catch { showToast('Versicherung konnte nicht gelöscht werden.', 'error'); }
       });
@@ -5294,7 +5628,7 @@ function mapOverpassFuelStation(item) {
         delete form.dataset.editId;
         title.textContent = 'Versicherung hinzufügen';
       });
-      form.addEventListener('submit', event => {
+      form.addEventListener('submit', async event => {
         event.preventDefault();
         const name = form.elements.name.value.trim();
         if (!name) return showToast('Bitte einen Versicherungsnamen eintragen.', 'error');
@@ -5305,13 +5639,13 @@ function mapOverpassFuelStation(item) {
         if (previous < 0) data.other.push(record);
         else data.other[previous] = record;
         try {
-          storeInsurance(data);
+          await changeInsurance(data,'other',id,record,state.householdId);
           form.reset();
           renderInsuranceList();
           showToast('Versicherung gespeichert.', 'success');
         } catch { showToast('Versicherung konnte nicht gespeichert werden.', 'error'); }
       });
-      document.getElementById('insuranceList').addEventListener('click', event => {
+      document.getElementById('insuranceList').addEventListener('click', async event => {
         const button = event.target.closest('button');
         const id = button?.dataset.insuranceEdit || button?.dataset.insuranceDelete;
         if (!id) return;
@@ -5329,7 +5663,7 @@ function mapOverpassFuelStation(item) {
         if (!confirm('Versicherung aus der Übersicht löschen?')) return;
         data.other = data.other.filter(entry => entry.id !== id);
         try {
-          storeInsurance(data);
+          await changeInsurance(data,'other',id,null,state.householdId);
           if (form.dataset.editId === id) form.reset();
           renderInsuranceList();
         } catch { showToast('Versicherung konnte nicht gelöscht werden.', 'error'); }
@@ -8775,7 +9109,7 @@ async function updateRecord(kind, id, payload) {
       const btn=els.exportBackupBtn;
       if(btn){btn.disabled=true;btn.textContent='Sicherung wird erstellt …';}
       try{
-        const payload={format:'verbrauch-zuhause-backup',schemaVersion:2,appVersion:'v187',exportedAt:new Date().toISOString(),householdId:state.householdId||null,source:state.firebaseEnabled?'firestore':'local',collections:{},settings:null,bagSizes:structuredClone(state.bagSizes),localPreferences:{theme:document.documentElement.dataset.theme||'dark',lastBagSize:localStorage.getItem(LOCAL_KEYS.lastBagSize),insurance:insuranceData()}};
+        const payload={format:'verbrauch-zuhause-backup',schemaVersion:2,appVersion:'v188',exportedAt:new Date().toISOString(),householdId:state.householdId||null,source:state.firebaseEnabled?'firestore':'local',collections:{},settings:null,bagSizes:structuredClone(state.bagSizes),localPreferences:{theme:document.documentElement.dataset.theme||'dark',lastBagSize:localStorage.getItem(LOCAL_KEYS.lastBagSize),insurance:insuranceData()}};
         if(state.firebaseEnabled){
           if(!state.db)throw new Error('Firestore-Verbindung nicht bereit.');
           for(const key of BACKUP_COLLECTIONS_V94){const result=await getDocs(collection(state.db,`${householdBasePath()}/${key}`));payload.collections[key]=result.docs.map(mapFirestoreDoc);}
@@ -8856,20 +9190,25 @@ async function updateRecord(kind, id, payload) {
         }
         state.bagSizes=normalizeBagSizes(data.bagSizes);
         if(data.preferences.insurance){
-          const existing=insuranceData();
-          const restored=data.preferences.insurance;
-          const contracts=new Map(existing.other.map(item=>[item.id,item]));
+          const home = state.householdId;
+          const existing = insuranceData(home);
+          const restored = data.preferences.insurance;
+          const records = [];
           if(Array.isArray(restored.other))for(const item of restored.other){
-            if(item && typeof item.id==='string' && typeof item.name==='string' && Number.isFinite(item.amount))contracts.set(item.id,item);
+            if(item && typeof item.id==='string' && typeof item.name==='string' && Number.isFinite(item.amount)) {
+              records.push({kind:'other',id:item.id,contract:item});
+            }
           }
           if(restored.cars && typeof restored.cars==='object' && !Array.isArray(restored.cars)){
             for(const [id,item] of Object.entries(restored.cars)){
-              if(Object.hasOwn(existing.cars,id)||state.cars.some(car=>car.id===id)||data.data.cars.some(car=>car.id===id)){
-                if(item && Number.isFinite(item.amount))existing.cars[id]=item;
-              }
+              const known=Object.hasOwn(existing.cars,id)||state.cars.some(car=>car.id===id)||data.data.cars.some(car=>car.id===id);
+              if(known && item && Number.isFinite(item.amount))records.push({kind:'car',id,contract:item});
             }
           }
-          storeInsurance({cars:existing.cars,other:[...contracts.values()]});
+          for(const {kind,id,contract} of records){
+            patchInsurance(existing,kind,id,contract);
+            await changeInsurance(existing,kind,id,contract,home);
+          }
         }
         if(data.preferences.lastBagSize)localStorage.setItem(LOCAL_KEYS.lastBagSize,String(data.preferences.lastBagSize));
         if(['light','dark'].includes(data.preferences.theme)){document.documentElement.dataset.theme=data.preferences.theme;localStorage.setItem('verbrauch-theme-v1',data.preferences.theme);document.getElementById('themeSelectV94').value=data.preferences.theme;document.getElementById('appThemeColor')?.setAttribute('content',data.preferences.theme==='light'?'#f4f7fc':'#0f172a');}
