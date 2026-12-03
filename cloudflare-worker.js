@@ -95,10 +95,22 @@ export default {
     let input;try{input=await req.json();}catch(_){return respond({error:'Ungueltiges JSON'},400,headers);}
     const household=safePart(input?.household);
     const seq=Number(input?.seq);
-    if(!household||household!==safePart(env.PUSH_HOUSEHOLD_ID)||!Number.isSafeInteger(seq)||seq<1)
+    const readingId=safePart(input?.readingId);
+    if(!household||household!==safePart(env.PUSH_HOUSEHOLD_ID)||
+        (!readingId&&(!Number.isSafeInteger(seq)||seq<1)))
       return respond({error:'Ungueltiges Ereignis'},400,headers);
     try{
       const token=await accessToken(env);
+      if(readingId){
+        const reading=await readBookingDocument(env,token,household,'readings/'+readingId);
+        const age=Date.now()-Date.parse(reading?.serverCreatedAt || '');
+        if(!reading||!['strom','wasser','pellets'].includes(reading.type)||
+            !Number.isFinite(reading.value)||reading.value<0||
+            !Number.isFinite(age)||age < -60000||age > 15*60000)
+          return respond({error:'Keine aktuelle manuelle Buchung gefunden'},404,headers);
+        await sendBookingToSubscribers(env,household,token,reading.type,'manual:'+readingId,reading.value);
+        return respond({ok:true},200,headers);
+      }
       const latest=await readPushControl(env,token,household);
       if(seq>latest)return respond({error:'Ereignis noch nicht vorhanden'},409,headers);
       // Maximal ein konkretes, bereits gespeichertes Ereignis laden.
@@ -394,9 +406,9 @@ async function handleQueuedEvent(env,household,record,rules,bearer){
     await sendEventOnce(env,household,'fuelq:'+seq,
       safeString(record.title,80)||'⛽ Neue Tankung',safeString(record.body,180)||'Neue Tankung gespeichert.');
   }
-  if (record.kind==='reading' && ['strom','wasser'].includes(record.readingType) &&
+  if (record.kind==='reading' && ['strom','wasser','pellets'].includes(record.readingType) &&
       Number.isFinite(record.readingValue) && record.readingValue >= 0) {
-    await sendBookingToSubscribers(env,household,bearer,record.readingType,'manual:'+seq,record.readingValue);
+    await sendBookingToSubscribers(env,household,bearer,record.readingType,'manual:'+(safePart(record.recordId)||seq),record.readingValue);
   }
   if(record.kind==='reading' && rules.warnings){
     const ratio=Number(record.ratio),current=Number(record.current),baseline=Number(record.baseline);
