@@ -1117,28 +1117,32 @@ async function sendBookingToSubscribers(env, household, bearer, type, booking, v
   const displayValue = value.toLocaleString('de-DE',{maximumFractionDigits:3});
   const body = 'Zählerstand gespeichert: ' + displayValue + ' ' + bookingUnits[type] + '.';
   let failed = false;
+  const delivery = {accepted:0,already:0,unavailable:0};
   for (const device of recipients) {
     const marker = ['booking-push',household,type,booking,device].join(':');
     let task = bookingSends.get(marker);
     if (!task) {
       task = (async () => {
-        if (await env.PUSH_DEVICES.get(marker)) return;
+        if (await env.PUSH_DEVICES.get(marker)) return 'already';
         const key = 'push:' + household + ':' + device;
         const registration = await env.PUSH_DEVICES.get(key,'json');
-        if (!registration?.token) return;
+        if (!registration?.token) return 'unavailable';
         if (await sendDevicePush(env,bearer,key,registration.token,title,body)) {
           await env.PUSH_DEVICES.put(marker,'1',{expirationTtl:90*86400});
+          return 'accepted';
         }
+        return 'unavailable';
       })().finally(() => bookingSends.delete(marker));
       bookingSends.set(marker,task);
     }
-    try { await task; }
+    try { delivery[await task]++; }
     catch (error) {
       failed = true;
       console.error('Buchungs-Push fehlgeschlagen:',error.message);
     }
   }
   if (failed) throw new Error('Buchungs-Push teilweise fehlgeschlagen');
+  return delivery;
 }
 
 async function readBookingDocument(env, bearer, household, path) {
@@ -1155,27 +1159,41 @@ async function pelletBookingCron(env, now) {
   if (!household || !env.PUSH_DEVICES || !env.FCM_CLIENT_EMAIL || !env.FCM_PRIVATE_KEY || !env.FCM_PROJECT_ID) return;
   const local = berlinParts(now);
   const minutes = minuteOf(local.time);
-  if (minutes < 23*60+55 && minutes > 15) return;
-  const day = minutes <= 15 ? berlinParts(new Date(now.getTime()-86400000)).day : local.day;
+  const lastRetryMinute = 30;
+  if (minutes < 23*60+55 && minutes > lastRetryMinute) return;
+  const day = minutes <= lastRetryMinute ? berlinParts(new Date(now.getTime()-86400000)).day : local.day;
   const marker = 'pellet-booking-push:' + household + ':' + day;
   if (await env.PUSH_DEVICES.get(marker)) return;
   const devices = await bookingSubscribers(env,household,'pellets');
-  if (!devices.length) return;
+  if (!devices.length) {
+    if (minutes >= 23*60+55) console.log('Pellet-Push: Auf keinem Gerät aktiviert.', day);
+    return;
+  }
 
   const bearer = await accessToken(env);
-  // Fröling schreibt Buchungsbeleg und Zählerstand in einer Transaktion.
-  // Beim parallelen 23:55-Cron kurz auf den Beleg warten. Spätere Läufe fangen Verzögerungen ab.
-  let receipt = await readBookingDocument(env,bearer,household,'heatingBookings/'+day);
-  if (!receipt && minutes >= 23*60+55) {
+  const readingId = 'froeling-'+day;
+  const read = () => readBookingDocument(env,bearer,household,'readings/'+readingId);
+  // Die tagesgebundene Dokument-ID wird von der Fröling-Automatik angelegt.
+  // Ihre erfolgreiche Speicherung genügt als Nachweis, auch ohne separaten Beleg.
+  let reading = await read();
+  if (!reading && minutes >= 23*60+55) {
     for (const delay of [8000,12000]) {
       await new Promise(resolve=>setTimeout(resolve,delay));
-      receipt = await readBookingDocument(env,bearer,household,'heatingBookings/'+day);
-      if (receipt) break;
+      reading = await read();
+      if (reading) break;
     }
   }
-  if (!receipt || receipt.date !== day || receipt.readingId !== 'froeling-'+day) return;
-  const reading = await readBookingDocument(env,bearer,household,'readings/'+receipt.readingId);
-  if (reading?.type !== 'pellets' || !Number.isFinite(reading.value) || reading.value < 0) return;
-  await sendBookingToSubscribers(env,household,bearer,'pellets','automatic:'+day,reading.value,devices);
-  await env.PUSH_DEVICES.put(marker,'1',{expirationTtl:3*86400});
+  if (reading?.type !== 'pellets' || !Number.isFinite(reading.value) || reading.value < 0) {
+    if (minutes >= 23*60+55 || minutes === lastRetryMinute) {
+      console.log('Pellet-Push: Kein gültiger automatischer Zählerstand gefunden.',day);
+    }
+    return;
+  }
+  const delivery = await sendBookingToSubscribers(env,household,bearer,'pellets','automatic:'+day,reading.value,devices);
+  console.log('Pellet-Push: Buchung bestätigt',JSON.stringify({day,...delivery}));
+  // Geräte ohne gültige Anmeldung können sich während des Nachprüfzeitraums erholen.
+  // Bereits belieferte Geräte sind einzeln markiert.
+  if (!delivery.unavailable && delivery.accepted+delivery.already > 0) {
+    await env.PUSH_DEVICES.put(marker,'1',{expirationTtl:3*86400});
+  }
 }
