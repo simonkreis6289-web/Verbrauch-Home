@@ -1217,15 +1217,11 @@ html[data-theme="light"] .fuel-edit-panel{background:white}html[data-theme="ligh
     .hero-title-link:hover { text-decoration:underline; text-underline-offset:.14em; }
     #mainTabs.nav-v94,#subTabs.subnav-v94 {
       display:flex!important;
-      flex-wrap:nowrap;
+      flex-wrap:wrap;
       max-width:100%;
       min-width:0;
+      overflow:visible!important;
       gap:6px;
-      overflow-x:auto!important;
-      overflow-y:hidden!important;
-      overscroll-behavior-x:contain;
-      -webkit-overflow-scrolling:touch;
-      scrollbar-width:thin;
     }
     #mainTabs.nav-v94 .main-nav-btn,#subTabs.subnav-v94 .tab {
       flex:0 0 auto;
@@ -1235,7 +1231,37 @@ html[data-theme="light"] .fuel-edit-panel{background:white}html[data-theme="ligh
       white-space:nowrap;
     }
     #mainTabs.nav-v94 .main-nav-btn { flex-grow:1; }
+    #subTabs.subnav-v94 {
+      border:0;
+      border-bottom:1px solid var(--line);
+      border-radius:0;
+      background:transparent;
+      box-shadow:none;
+      padding:0;
+      gap:0 6px;
+    }
+    #subTabs.subnav-v94 .tab {
+      border:0;
+      border-bottom:3px solid transparent;
+      border-radius:0;
+      background:transparent;
+    }
+    #subTabs.subnav-v94 .tab.active { border-bottom-color:var(--primary); }
+    #subTabs.subnav-v94 .tab:hover { transform:none; }
     #subTabs.subnav-v94[hidden] { display:none!important; }
+    .push-code-remember { display:flex; gap:8px; align-items:center; margin-top:10px; }
+    .push-code-remember input { width:auto; flex:none; }
+    @media (max-width:720px) {
+      #mainTabs.nav-v94 { display:grid!important; grid-template-columns:repeat(4,minmax(0,1fr)); }
+      #mainTabs.nav-v94 .main-nav-btn {
+        min-width:0; width:100%; padding:6px 3px; white-space:normal;
+        overflow-wrap:anywhere; font-size:.78rem;
+      }
+      #subTabs.subnav-v94 .tab { padding:7px 8px; font-size:.8rem; }
+    }
+    @media (max-width:480px) {
+      #mainTabs.nav-v94 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    }
     .insurance-overview { display: grid; gap: 18px; }
     .insurance-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     .insurance-kpi {
@@ -1283,7 +1309,7 @@ html[data-theme="light"] .fuel-edit-panel{background:white}html[data-theme="ligh
       </div>
       <div class="hero-v94-meta">
         <div class="hero-v94-clock" id="headerClock" aria-label="Aktuelles Datum und Uhrzeit">Datum und Uhrzeit</div>
-        <div class="hero-v94-version">Version <strong>v194</strong> · 1.3.1.223<br><small>Letzte Änderung: 03.12.2026</small><div id="githubTokenHeader" class="token-header-status" aria-live="polite"><span class="token-state token-unknown">GitHub-Tokens: Datum fehlt</span></div></div>
+        <div class="hero-v94-version">Version <strong>v195</strong> · 1.3.1.224<br><small>Letzte Änderung: 03.12.2026</small><div id="githubTokenHeader" class="token-header-status" aria-live="polite"><span class="token-state token-unknown">GitHub-Tokens: Datum fehlt</span></div></div>
       </div>
     </header>
     <nav class="tabs nav-v94" id="mainTabs" aria-label="Hauptnavigation"></nav>
@@ -2156,8 +2182,10 @@ html[data-theme="light"] .fuel-edit-panel{background:white}html[data-theme="ligh
         <div class="settings-grid">
           <label>Push-Server-Adresse<input id="pushEndpoint" type="url" readonly title="Fest in der App hinterlegt" placeholder="https://verbrauch-push.deinname.workers.dev" autocomplete="url"><small>Fest hinterlegt, auch nach App-Updates</small></label>
           <label>Firebase Web-Push-Schlüssel (VAPID, öffentlich, fest hinterlegt)<input id="pushVapid" type="text" readonly title="Öffentlicher Schlüssel fest in der App hinterlegt" placeholder="Öffentlicher VAPID-Schlüssel" autocomplete="off"></label>
-          <label>Push-Zugangscode<input id="pushCode" type="password" placeholder="Geheimer Zugangscode" autocomplete="off"><small>Für die erste Anmeldung oder wenn du das Gerät neu verbinden möchtest. Ein angemeldetes Gerät empfängt Push auch bei leerem Feld.</small></label>
+          <label>Push-Zugangscode<input id="pushCode" type="password" placeholder="Geheimer Zugangscode" autocomplete="current-password"><small>Für die erste Anmeldung oder wenn du das Gerät neu verbinden möchtest. Ein angemeldetes Gerät empfängt Push auch bei leerem Feld.</small></label>
         </div>
+        <label class="push-code-remember"><input id="rememberPushCode" type="checkbox"> Zugangscode auf diesem Gerät merken</label>
+        <p class="muted">Nur auf einem privaten Gerät aktivieren. Der Code wird im aktuellen Browser gespeichert.</p>
         <p class="push-helper" style="margin-top:10px">🔔 Für ein Android-Pop-up muss die Benachrichtigungskategorie dieser App auf <strong>Warnend</strong> stehen und <strong>Als Pop-up anzeigen</strong> aktiviert sein. Das Einschalten des Displays lässt sich durch eine Web-App nicht erzwingen.</p>
         <div class="push-actions">
           <button type="button" class="btn primary" id="pushSubscribeBtn">Dieses Gerät für Push anmelden</button>
@@ -2880,13 +2908,6 @@ html[data-theme="light"] .fuel-edit-panel{background:white}html[data-theme="ligh
           tab.classList.toggle('active',current);
           if (current) tab.setAttribute('aria-current','page');
           else tab.removeAttribute('aria-current');
-        }
-        const active = sub.querySelector('[aria-current="page"]');
-        if (active) {
-          const strip = sub.getBoundingClientRect();
-          const item = active.getBoundingClientRect();
-          if (item.right > strip.right) sub.scrollLeft += item.right-strip.right+6;
-          if (item.left < strip.left) sub.scrollLeft -= strip.left-item.left+6;
         }
       }
       els.views.forEach(v=>v.classList.toggle('active',v.id===viewName));
@@ -4000,6 +4021,20 @@ function formatStationShort(station) {
       return result;
     }
 
+    const REMEMBERED_PUSH_CODE = 'verbrauch-remembered-push-code';
+
+    function rememberAcceptedPushCode(code) {
+      if (!document.getElementById('rememberPushCode').checked || !code) return;
+      try { localStorage.setItem(REMEMBERED_PUSH_CODE,code); }
+      catch { pushStatus('Der Browser konnte den Zugangscode nicht merken.',true); }
+    }
+
+    function clearUnsavedPushCode(home) {
+      if (home===state.householdId && !document.getElementById('rememberPushCode').checked) {
+        document.getElementById('pushCode').value = '';
+      }
+    }
+
     async function linkDevice(home) {
       const field = document.getElementById('pushCode');
       const code = field.value.trim();
@@ -4007,6 +4042,7 @@ function formatStationShort(station) {
       if (!code) throw new Error('Bitte den Push-Zugangscode für die einmalige Verbindung eingeben.');
       const result = await deviceRequest('link', {}, home, code);
       if (!/^[a-f0-9]{64}$/.test(result.token || '')) throw new Error('Der Haushaltsdienst hat keinen Geräteschlüssel geliefert.');
+      rememberAcceptedPushCode(code);
       const previous = linkedDevice(home);
       localStorage.setItem(linkedDeviceKey(home),JSON.stringify({token:result.token,push:previous?.push === true}));
     }
@@ -4149,6 +4185,7 @@ function formatStationShort(station) {
       });
       let data={}; try{data=await res.json();}catch(_){}
       if(!res.ok)throw new Error(data.error||'Push-Server meldet HTTP '+res.status);
+      rememberAcceptedPushCode(code);
       return data;
     }
     function pushDeviceId(){
@@ -4202,7 +4239,7 @@ function formatStationShort(station) {
         const result = await deviceRequest('push/register',{token},home);
         rememberPush(home,token);
         if (home === state.householdId) {
-          document.getElementById('pushCode').value = '';
+          clearUnsavedPushCode(home);
           pushStatus('Gerät für Push angemeldet. Du kannst jetzt den Test-Push für dieses Gerät senden.');
           fillDevicePaymentPreferences(result.preferences);
           paymentSettingsStatus('Erinnerungen gelten nur für dieses Gerät.');
@@ -4561,6 +4598,18 @@ function formatStationShort(station) {
     function registerPushTest(){
       document.getElementById('pushEndpoint').value=PUSH_ENDPOINT;
       document.getElementById('pushVapid').value=PUSH_VAPID;
+      const codeField = document.getElementById('pushCode');
+      const rememberCode = document.getElementById('rememberPushCode');
+      try {
+        const saved = localStorage.getItem(REMEMBERED_PUSH_CODE);
+        if (saved) {
+          codeField.value = saved;
+          rememberCode.checked = true;
+        }
+      } catch { /* Browser storage is optional. */ }
+      rememberCode.addEventListener('change',()=>{
+        if (!rememberCode.checked) localStorage.removeItem(REMEMBERED_PUSH_CODE);
+      });
       document.getElementById('linkHouseholdDevice').addEventListener('click',async event => {
         const button = event.currentTarget;
         button.disabled = true;
@@ -4568,7 +4617,7 @@ function formatStationShort(station) {
         try {
           await linkDevice(home);
           await refreshInsurance(home);
-          if (home === state.householdId) document.getElementById('pushCode').value = '';
+          clearUnsavedPushCode(home);
           pushStatus('Gerät verbunden. Versicherungen werden für diesen Haushalt synchronisiert.');
         } catch (error) { pushStatus(error.message,true); }
         finally { button.disabled = false; }
@@ -9284,7 +9333,7 @@ async function updateRecord(kind, id, payload) {
       const btn=els.exportBackupBtn;
       if(btn){btn.disabled=true;btn.textContent='Sicherung wird erstellt …';}
       try{
-        const payload={format:'verbrauch-zuhause-backup',schemaVersion:2,appVersion:'v194',exportedAt:new Date().toISOString(),householdId:state.householdId||null,source:state.firebaseEnabled?'firestore':'local',collections:{},settings:null,bagSizes:structuredClone(state.bagSizes),localPreferences:{theme:document.documentElement.dataset.theme||'dark',lastBagSize:localStorage.getItem(LOCAL_KEYS.lastBagSize),insurance:insuranceData()}};
+        const payload={format:'verbrauch-zuhause-backup',schemaVersion:2,appVersion:'v195',exportedAt:new Date().toISOString(),householdId:state.householdId||null,source:state.firebaseEnabled?'firestore':'local',collections:{},settings:null,bagSizes:structuredClone(state.bagSizes),localPreferences:{theme:document.documentElement.dataset.theme||'dark',lastBagSize:localStorage.getItem(LOCAL_KEYS.lastBagSize),insurance:insuranceData()}};
         if(state.firebaseEnabled){
           if(!state.db)throw new Error('Firestore-Verbindung nicht bereit.');
           for(const key of BACKUP_COLLECTIONS_V94){const result=await getDocs(collection(state.db,`${householdBasePath()}/${key}`));payload.collections[key]=result.docs.map(mapFirestoreDoc);}
