@@ -1,3 +1,5 @@
+import { normalizePaymentPreferences, paymentPreferencePrefix } from "./payment-reminders.mjs";
+
 const idPattern = /^[a-zA-Z0-9_-]{1,120}$/;
 const tokenPattern = /^[a-f0-9]{64}$/;
 const deviceKey = (home, device) => 'household-device:' + home + ':' + device;
@@ -18,7 +20,7 @@ function normalizeInsurance(value, kind) {
   return {name, provider, holder, amount: value.amount, interval: value.interval, dueDate};
 }
 
-export async function householdDeviceRequest({route, input, bearer, kv, compare, hash, secret, reply}) {
+export async function householdDeviceRequest({route, input, bearer, kv, compare, hash, secret, reply, testPush}) {
   const { household, deviceId } = input;
   if (!validId(household) || !validId(deviceId)) return reply({error:'Ungültiges Gerät oder Haushalt'}, 400);
   const key = deviceKey(household, deviceId);
@@ -34,12 +36,35 @@ export async function householdDeviceRequest({route, input, bearer, kv, compare,
     return reply({error:'Gerät bitte erneut mit dem Haushalt verbinden'}, 401);
   }
 
+  const registrationKey = 'push:' + household + ':' + deviceId;
+  const preferencesKey = paymentPreferencePrefix(household) + deviceId;
+  if (route === '/household/push/status') {
+    const [registration, preferences] = await Promise.all([
+      kv.get(registrationKey,'json'), kv.get(preferencesKey,'json')
+    ]);
+    return reply({registered:!!registration?.token, preferences:normalizePaymentPreferences(preferences)});
+  }
+  if (route === '/household/push/preferences') {
+    const preferences = normalizePaymentPreferences(input.preferences);
+    await kv.put(preferencesKey,JSON.stringify(preferences),{metadata:preferences});
+    return reply({preferences});
+  }
+  if (route === '/household/push/test') {
+    const cooldown = 'push-test:' + household + ':' + deviceId;
+    if (await kv.get(cooldown)) return reply({error:'Bitte vor dem nächsten Test eine Minute warten.'},429);
+    const registration = await kv.get(registrationKey,'json');
+    if (!registration?.token) return reply({error:'Dieses Gerät bitte zuerst für Push anmelden.'},409);
+    await kv.put(cooldown,'1',{expirationTtl:60});
+    const sent = await testPush(registrationKey,registration.token);
+    if (!sent) return reply({error:'Push-Registrierung abgelaufen. Bitte dieses Gerät erneut anmelden.'},409);
+    return reply({ok:true});
+  }
   if (route === '/household/push/register') {
     if (typeof input.token !== 'string' || input.token.length < 30 || input.token.length > 4096) {
       return reply({error:'Ungültiger FCM-Token'}, 400);
     }
-    await kv.put('push:' + household + ':' + deviceId, JSON.stringify({token:input.token, added:new Date().toISOString()}));
-    return reply({ok:true});
+    await kv.put(registrationKey, JSON.stringify({token:input.token, added:new Date().toISOString()}));
+    return reply({ok:true,preferences:normalizePaymentPreferences(await kv.get(preferencesKey,'json'))});
   }
   if (route === '/household/push/unregister') {
     await kv.delete('push:' + household + ':' + deviceId);

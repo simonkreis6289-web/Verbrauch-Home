@@ -1208,7 +1208,13 @@ html[data-theme="light"] .fuel-edit-panel{background:white}html[data-theme="ligh
 .analysis-filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:20px 0}.analysis-filters label{display:flex;flex-direction:column;gap:6px;flex:1 1 160px}.analysis-filters input,.analysis-filters select{width:100%}.analysis-table-scroll{width:100%;overflow-x:auto;margin-top:16px}.analysis-table{width:100%;border-collapse:collapse;min-width:760px;font-size:.9rem}.analysis-table th,.analysis-table td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.analysis-table th{color:var(--muted);font-weight:700}.analysis-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin:18px 0}.analysis-stats>div{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card-solid)}.analysis-stats small{display:block;color:var(--muted);margin-bottom:7px}.analysis-stats strong{font-size:1.15rem}
 </style>
 <style>
-    .app-menu-toggle { margin-bottom: 10px; }
+    .hero-v94-brand { display:flex; gap:12px; align-items:flex-start; }
+    .hero-v94-brand .app-menu-toggle { flex:none; width:42px; height:42px; padding:0; display:grid; place-items:center; font-size:1.28rem; line-height:1; }
+    .hero-v94-brand-text { min-width:0; }
+    .payment-rules { display:grid; gap:12px; margin-top:14px; }
+    .payment-rule-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr)); gap:10px; align-items:end; }
+    .payment-rules fieldset { min-width:0; border:1px solid var(--line); border-radius:12px; padding:12px; }
+    .payment-rules legend { padding:0 6px; font-weight:700; }
     .app-menu-dialog {
       position: fixed;
       inset: 0 auto 0 0;
@@ -1291,7 +1297,6 @@ html[data-theme="light"] .fuel-edit-panel{background:white}html[data-theme="ligh
 <link rel="stylesheet" href="heating-ui.css?v=185"><script src="heating-ui.js?v=185"></script></head>
 <body>
   <div class="app-shell">
-    <button type="button" class="btn secondary app-menu-toggle" id="appMenuToggle" aria-haspopup="dialog" aria-controls="appMenuDialog" aria-expanded="false">☰ Menü</button>
     <dialog class="app-menu-dialog" id="appMenuDialog" aria-labelledby="appMenuTitle">
       <div class="app-menu-head">
         <h2 id="appMenuTitle">Menü</h2>
@@ -1301,13 +1306,16 @@ html[data-theme="light"] .fuel-edit-panel{background:white}html[data-theme="ligh
     </dialog>
     <header class="hero hero-v94">
       <div class="hero-v94-brand">
-        <p class="eyebrow">VERBRAUCH ZUHAUSE · HAUSHALTSDASHBOARD</p>
-        <h1>Verbrauch Zuhause</h1>
-        <p class="hero-status" id="firebaseStatus">Verbindung wird aufgebaut …</p>
+        <button type="button" class="btn secondary app-menu-toggle" id="appMenuToggle" aria-label="Menü öffnen" aria-haspopup="dialog" aria-controls="appMenuDialog" aria-expanded="false"><span aria-hidden="true">☰</span></button>
+        <div class="hero-v94-brand-text">
+          <p class="eyebrow">VERBRAUCH ZUHAUSE · HAUSHALTSDASHBOARD</p>
+          <h1>Verbrauch Zuhause</h1>
+          <p class="hero-status" id="firebaseStatus">Verbindung wird aufgebaut …</p>
+        </div>
       </div>
       <div class="hero-v94-meta">
         <div class="hero-v94-clock" id="headerClock" aria-label="Aktuelles Datum und Uhrzeit">Datum und Uhrzeit</div>
-        <div class="hero-v94-version">Version <strong>v188</strong> · 1.3.1.217<br><small>Letzte Änderung: 03.12.2026</small><div id="githubTokenHeader" class="token-header-status" aria-live="polite"><span class="token-state token-unknown">GitHub-Tokens: Datum fehlt</span></div></div>
+        <div class="hero-v94-version">Version <strong>v189</strong> · 1.3.1.218<br><small>Letzte Änderung: 03.12.2026</small><div id="githubTokenHeader" class="token-header-status" aria-live="polite"><span class="token-state token-unknown">GitHub-Tokens: Datum fehlt</span></div></div>
       </div>
     </header>
 
@@ -2111,21 +2119,47 @@ html[data-theme="light"] .fuel-edit-panel{background:white}html[data-theme="ligh
     </section>
 
     <section class="card glass wide" id="pushTestPanel">
-      <div class="card-head"><div><p class="section-kicker">Benachrichtigungen</p><h2>Push-Test an alle Geräte 🔔</h2></div><span class="badge">Testbetrieb</span></div>
+      <div class="card-head"><div><p class="section-kicker">Benachrichtigungen</p><h2>Push auf diesem Gerät</h2></div></div>
       <div class="push-panel">
-        <p class="push-helper">Jedes Gerät muss sich einmal anmelden und Benachrichtigungen erlauben. Danach verschickt „Test-Push an alle“ eine Nachricht an die registrierten Geräte des aktuell ausgewählten Haushalts, auch wenn die App geschlossen ist. Für den Versand wird der geschützte Cloudflare-Worker aus dem Update benötigt.</p>
+        <p class="push-helper">Melde dieses Gerät einmal an und erlaube Benachrichtigungen. Danach kannst du den Empfang direkt auf diesem Gerät testen.</p>
         <div class="settings-grid">
           <label>Push-Server-Adresse<input id="pushEndpoint" type="url" readonly title="Fest in der App hinterlegt" placeholder="https://verbrauch-push.deinname.workers.dev" autocomplete="url"><small>Fest hinterlegt, auch nach App-Updates</small></label>
           <label>Firebase Web-Push-Schlüssel (VAPID, öffentlich, fest hinterlegt)<input id="pushVapid" type="text" readonly title="Öffentlicher Schlüssel fest in der App hinterlegt" placeholder="Öffentlicher VAPID-Schlüssel" autocomplete="off"></label>
-          <label>Push-Zugangscode<input id="pushCode" type="password" placeholder="Geheimer Zugangscode" autocomplete="off"><small>Für die einmalige Geräteverbindung und die Push-Verwaltung. Der Code selbst wird nicht gespeichert.</small></label>
+          <label>Push-Zugangscode<input id="pushCode" type="password" placeholder="Geheimer Zugangscode" autocomplete="off"><small>Für die erste Anmeldung oder wenn du das Gerät neu verbinden möchtest. Ein angemeldetes Gerät empfängt Push auch bei leerem Feld.</small></label>
         </div>
         <p class="push-helper" style="margin-top:10px">🔔 Für ein Android-Pop-up muss die Benachrichtigungskategorie dieser App auf <strong>Warnend</strong> stehen und <strong>Als Pop-up anzeigen</strong> aktiviert sein. Das Einschalten des Displays lässt sich durch eine Web-App nicht erzwingen.</p>
         <div class="push-actions">
-          <button type="button" class="btn ghost" id="linkHouseholdDevice">Gerät mit Haushalt verbinden</button>
-          <button type="button" class="btn secondary" id="pushSubscribeBtn">🔔 Dieses Gerät anmelden</button>
-          <button type="button" class="btn primary" id="pushSendBtn">📣 Test-Push an alle Geräte</button>
-          <button type="button" class="btn ghost" id="pushUnsubscribeBtn">Gerät abmelden</button>
+          <button type="button" class="btn primary" id="pushSubscribeBtn">Dieses Gerät für Push anmelden</button>
+          <button type="button" class="btn secondary" id="pushSendThisBtn">Test-Push auf dieses Gerät</button>
+          <button type="button" class="btn ghost" id="pushUnsubscribeBtn">Push abmelden</button>
         </div>
+        <details style="margin-top:12px">
+          <summary>Weitere Aktionen</summary>
+          <div class="push-actions" style="margin-top:8px">
+            <button type="button" class="btn ghost" id="linkHouseholdDevice">Nur mit Haushalt verbinden</button>
+            <button type="button" class="btn ghost" id="pushSendBtn">Test-Push an alle Geräte</button>
+          </div>
+        </details>
+        <form id="devicePaymentForm" class="payment-rules">
+          <h3>Zahlungserinnerungen auf diesem Gerät</h3>
+          <p class="muted">Uhrzeit für Deutschland. Bei eingeschaltetem Push wird je Fälligkeit einmal erinnert.</p>
+          <fieldset><legend>Kfz-Steuer</legend>
+            <div class="payment-rule-grid">
+              <label class="service-inline-check"><input name="taxEnabled" type="checkbox"> Push aktiv</label>
+              <label>Tage vor Zahlung<input name="taxLead" type="number" min="0" max="365" value="14" required></label>
+              <label>Uhrzeit<input name="taxTime" type="time" value="09:00" required></label>
+            </div>
+          </fieldset>
+          <fieldset><legend>Versicherungsbeiträge</legend>
+            <div class="payment-rule-grid">
+              <label class="service-inline-check"><input name="insuranceEnabled" type="checkbox"> Push aktiv</label>
+              <label>Tage vor Zahlung<input name="insuranceLead" type="number" min="0" max="365" value="14" required></label>
+              <label>Uhrzeit<input name="insuranceTime" type="time" value="09:00" required></label>
+            </div>
+          </fieldset>
+          <div><button type="submit" class="btn primary">Erinnerungen für dieses Gerät speichern</button></div>
+          <p class="muted" id="devicePaymentStatus" role="status"></p>
+        </form>
         <div id="pushStatus" class="push-state" role="status" aria-live="polite">Push ist noch nicht eingerichtet.</div>
       </div>
     </section>
@@ -2187,9 +2221,7 @@ html[data-theme="light"] .fuel-edit-panel{background:white}html[data-theme="ligh
         <h3 class="span-12">Kfz-Steuer</h3>
         <label>Jahresbetrag in €<input id="carTaxAmount" type="number" min="0" step="0.01"></label>
         <label>Nächste Steuerzahlung<input id="carTaxDate" type="date"></label>
-        <label>Erinnerung in Tagen vor Fälligkeit<input id="carTaxLead" type="number" min="0" max="365" step="1" value="14"></label>
-        <label class="service-inline-check"><input id="carTaxRemind" type="checkbox"> Per Push an die Steuerzahlung erinnern</label>
-        <p class="muted span-12">Aus dem Zahlungstermin wird die jährliche Fälligkeit berechnet. Push setzt Firebase und aktivierte Erinnerungen voraus.</p>
+        <p class="muted span-12">Die Fälligkeit wiederholt sich jährlich. Die Push-Erinnerung stellst du je Gerät unter Einstellungen → Benachrichtigungen ein.</p>
         <label class="span-12"><span>Fahrzeugstatus</span><select id="carActive"><option value="active">Aktiv, für neue Tankungen/Ladungen auswählbar</option><option value="inactive">Archiviert, nur für historische Auswertungen</option></select></label>
         <div class="form-actions span-12">
           <button type="submit" class="btn primary" id="carSaveBtn">Auto speichern</button>
@@ -2821,6 +2853,7 @@ html[data-theme="light"] .fuel-edit-panel{background:white}html[data-theme="ligh
       window.weatherViewOpened?.(viewName);
       if(viewName==='fuelStationsView') renderManagedFuelStations();
       if(viewName==='maintenanceView') renderService();
+      if(viewName==='notificationsView') void checkDevicePushSettings();
       if(viewName==='insuranceView'||viewName==='carSettingsView') void refreshInsurance().catch(() => {});
       if(viewName==='carsView') { setTimeout(()=>{renderFuelMap();refreshFuelMapSize();void refreshStationGps();},150); }
       if(viewName==='spritpreiseView') { void loadLiveFuelPrices(); setTimeout(()=>liveFuelMap?.invalidateSize(),150); }
@@ -3967,34 +4000,115 @@ function formatStationShort(station) {
       if (!/^[a-f0-9]{64}$/.test(result.token || '')) throw new Error('Der Haushaltsdienst hat keinen Geräteschlüssel geliefert.');
       const previous = linkedDevice(home);
       localStorage.setItem(linkedDeviceKey(home),JSON.stringify({token:result.token,push:previous?.push === true}));
-      if (home === state.householdId) field.value = '';
     }
 
-    let pushRefreshBusy = false;
-    async function refreshLinkedPush() {
+    const pushChecks = new Map();
+
+    function rememberPush(home, token) {
+      const link = linkedDevice(home);
+      if (!link) return;
+      localStorage.setItem(linkedDeviceKey(home), JSON.stringify({...link,push:true}));
+      localStorage.setItem(linkedDeviceKey(home)+':push',JSON.stringify({token,at:Date.now()}));
+    }
+
+    async function reconcilePush(home, askPermission=false) {
+      const sw = await pushPrepareMessaging(askPermission);
+      const token = await getToken(pushMessaging,{vapidKey:PUSH_VAPID,serviceWorkerRegistration:sw});
+      if (!token) throw new Error('Firebase hat keinen Push-Token zurückgegeben.');
+      const current = await deviceRequest('push/status',{},home);
+      const last = loadJSON(linkedDeviceKey(home)+':push',null);
+      if (!current.registered || last?.token !== token || Date.now() - (last?.at || 0) >= 86400000) {
+        await deviceRequest('push/register',{token},home);
+        rememberPush(home,token);
+      }
+      return current.preferences;
+    }
+
+    function refreshLinkedPush() {
+      const home = state.householdId;
+      if (!linkedDevice(home)?.push || !state.app || window.Notification?.permission !== 'granted') return Promise.resolve();
+      if (pushChecks.has(home)) return pushChecks.get(home);
+      const job = reconcilePush(home).catch(error => {
+        if (state.householdId === home) pushStatus('Push-Anmeldung prüfen: ' + error.message,true);
+      }).finally(() => pushChecks.delete(home));
+      pushChecks.set(home,job);
+      return job;
+    }
+
+    function paymentSettingsStatus(text) {
+      document.getElementById('devicePaymentStatus').textContent = text;
+    }
+
+    function fillDevicePaymentPreferences(preferences) {
+      const fields = document.getElementById('devicePaymentForm').elements;
+      for (const kind of ['tax','insurance']) {
+        const rule = preferences?.[kind];
+        fields[kind+'Enabled'].checked = rule?.enabled === true;
+        fields[kind+'Lead'].value = rule?.lead ?? 14;
+        fields[kind+'Time'].value = rule?.time || '09:00';
+      }
+    }
+
+    async function checkDevicePushSettings() {
       const home = state.householdId;
       const link = linkedDevice(home);
-      if (!link?.push || pushRefreshBusy || !state.app || window.Notification?.permission !== 'granted') return;
-      const checkedKey = linkedDeviceKey(home) + ':checked';
-      if (Date.now() - Number(localStorage.getItem(checkedKey) || 0) < 60 * 60 * 1000) return;
-      pushRefreshBusy = true;
+      if (!link) {
+        fillDevicePaymentPreferences();
+        paymentSettingsStatus('Melde zuerst dieses Gerät für Push an.');
+        return;
+      }
       try {
-        const sw = await pushPrepareMessaging(false);
-        const token = await getToken(pushMessaging,{vapidKey:PUSH_VAPID,serviceWorkerRegistration:sw});
-        if (!token || linkedDevice(home)?.token !== link.token || !linkedDevice(home)?.push) return;
-        const last = loadJSON(linkedDeviceKey(home) + ':push', null);
-        if (last?.token !== token || Date.now() - (last?.at || 0) >= 86400000) {
-          await deviceRequest('push/register',{token},home);
-          localStorage.setItem(linkedDeviceKey(home) + ':push',JSON.stringify({token,at:Date.now()}));
-        }
-        localStorage.setItem(checkedKey,String(Date.now()));
+        await refreshLinkedPush();
+        const result = await deviceRequest('push/status',{},home);
+        if (state.householdId !== home) return;
+        fillDevicePaymentPreferences(result.preferences);
+        const permitted = window.Notification?.permission === 'granted';
+        paymentSettingsStatus(result.registered && permitted
+          ? 'Erinnerungen gelten nur für dieses Gerät.'
+          : 'Für den Empfang erst dieses Gerät für Push anmelden.');
+        if (result.registered && permitted) pushStatus('Dieses Gerät ist für Push angemeldet.');
       } catch (error) {
-        if (state.householdId === home) pushStatus('Push-Anmeldung prüfen: ' + error.message,true);
-      } finally { pushRefreshBusy = false; }
+        if (state.householdId === home) paymentSettingsStatus(error.message);
+      }
+    }
+
+    async function saveDevicePaymentPreferences(event) {
+      event.preventDefault();
+      const home = state.householdId;
+      const button = event.submitter;
+      if (button) button.disabled = true;
+      const fields = event.currentTarget.elements;
+      const preferences = Object.fromEntries(['tax','insurance'].map(kind=>[kind,{
+        enabled:fields[kind+'Enabled'].checked,lead:Number(fields[kind+'Lead'].value),time:fields[kind+'Time'].value
+      }]));
+      try {
+        const result = await deviceRequest('push/preferences',{preferences},home);
+        if (state.householdId === home) {
+          fillDevicePaymentPreferences(result.preferences);
+          paymentSettingsStatus('Erinnerungen für dieses Gerät gespeichert.');
+        }
+      } catch (error) {
+        if (state.householdId === home) paymentSettingsStatus(error.message);
+      } finally { if (button) button.disabled = false; }
+    }
+
+    async function testThisPushDevice(event) {
+      const button = event.currentTarget;
+      const home = state.householdId;
+      if (!linkedDevice(home)?.push) return pushStatus('Bitte dieses Gerät zuerst für Push anmelden.',true);
+      button.disabled = true;
+      try {
+        const pending = pushChecks.get(home);
+        if (pending) await pending;
+        else await reconcilePush(home);
+        await deviceRequest('push/test',{},home);
+        if (state.householdId === home) pushStatus('Firebase hat den Test-Push für dieses Gerät angenommen.');
+      } catch (error) {
+        if (state.householdId === home) pushStatus('❌ '+error.message,true);
+      } finally { button.disabled = false; }
     }
 
     let pushForegroundListener = false;
-    let pushKnownToken = null;
 
     function pushStatus(message, bad=false) {
       const el = document.getElementById('pushStatus');
@@ -4059,25 +4173,30 @@ function formatStationShort(station) {
       try{await pushPrepareMessaging(false);}
       catch(error){console.warn('Push-Empfang im Vordergrund nicht aktiviert:',error);}
     }
-    async function registerPushDevice(){
-      try{
-        savePushPublicSettings();
-        const {vapid}=pushInputs();
-        if(!vapid)throw new Error('Bitte den öffentlichen Web-Push-VAPID-Schlüssel eintragen.');
+    async function registerPushDevice(event){
+      const button = event.currentTarget;
+      const home = state.householdId;
+      button.disabled = true;
+      try {
         pushStatus('Dieses Gerät wird angemeldet …');
-        const sw=await pushPrepareMessaging();
-        const token=await getToken(pushMessaging,{vapidKey:vapid,serviceWorkerRegistration:sw});
-        if(!token)throw new Error('Firebase hat keinen Push-Token zurückgegeben.');
-        const home = state.householdId;
+        // Request permission in the same click before contacting the worker.
+        const sw = await pushPrepareMessaging(true);
+        const token = await getToken(pushMessaging,{vapidKey:PUSH_VAPID,serviceWorkerRegistration:sw});
+        if (!token) throw new Error('Firebase hat keinen Push-Token zurückgegeben.');
+        if (pushChecks.has(home)) await pushChecks.get(home);
         await linkDevice(home);
-        await deviceRequest('push/register',{token},home);
-        const link = linkedDevice(home);
-        localStorage.setItem(linkedDeviceKey(home),JSON.stringify({...link,push:true}));
-        localStorage.setItem(linkedDeviceKey(home)+':push',JSON.stringify({token,at:Date.now()}));
-        pushKnownToken=token;
-        pushStatus('✅ Gerät angemeldet. Push-Empfang bleibt nach einem Neustart aktiv.');
+        const result = await deviceRequest('push/register',{token},home);
+        rememberPush(home,token);
+        if (home === state.householdId) {
+          document.getElementById('pushCode').value = '';
+          pushStatus('Gerät für Push angemeldet. Du kannst jetzt den Test-Push für dieses Gerät senden.');
+          fillDevicePaymentPreferences(result.preferences);
+          paymentSettingsStatus('Erinnerungen gelten nur für dieses Gerät.');
+        }
         void refreshInsurance(home).catch(() => {});
-      }catch(error){console.error('Push-Anmeldung:',error);pushStatus('❌ '+error.message,true);}
+      } catch (error) {
+        if (home === state.householdId) pushStatus('❌ '+error.message,true);
+      } finally { button.disabled = false; }
     }
     async function sendPushTest(){
       try{
@@ -4092,6 +4211,7 @@ function formatStationShort(station) {
         const home = state.householdId;
         const link = linkedDevice(home);
         if (link) {
+          if (pushChecks.has(home)) await pushChecks.get(home);
           await deviceRequest('push/unregister',{},home);
           localStorage.setItem(linkedDeviceKey(home),JSON.stringify({...link,push:false}));
           localStorage.removeItem(linkedDeviceKey(home)+':push');
@@ -4100,7 +4220,6 @@ function formatStationShort(station) {
           await pushRequest('/unregister',{deviceId:pushDeviceId()});
         }
         if(pushMessaging){try{await deleteToken(pushMessaging);}catch(e){console.warn('Token löschen:',e);}}
-        pushKnownToken=null;
         pushStatus('Dieses Gerät wurde vom Push-Empfang abgemeldet.');
       }catch(error){pushStatus('❌ '+error.message,true);}
     }
@@ -4435,12 +4554,15 @@ function formatStationShort(station) {
         try {
           await linkDevice(home);
           await refreshInsurance(home);
+          if (home === state.householdId) document.getElementById('pushCode').value = '';
           pushStatus('Gerät verbunden. Versicherungen werden für diesen Haushalt synchronisiert.');
         } catch (error) { pushStatus(error.message,true); }
         finally { button.disabled = false; }
       });
       document.getElementById('pushSubscribeBtn')?.addEventListener('click',registerPushDevice);
       document.getElementById('pushSendBtn')?.addEventListener('click',sendPushTest);
+      document.getElementById('pushSendThisBtn').addEventListener('click',testThisPushDevice);
+      document.getElementById('devicePaymentForm').addEventListener('submit',saveDevicePaymentPreferences);
       document.getElementById('pushUnsubscribeBtn')?.addEventListener('click',unregisterPushDevice);
       if (linkedDevice()?.push && window.Notification?.permission === 'granted') {
         pushStatus('Dieses Gerät ist für Push angemeldet.');
@@ -5495,7 +5617,6 @@ function mapOverpassFuelStation(item) {
       const due = vehicleTaxDue(car.taxDueDate, today);
       if (car.taxAmount != null) lines.push('Kfz-Steuer: ' + formatCurrency(car.taxAmount) + '/Jahr');
       if (due) lines.push('Steuer fällig am ' + costDate(due));
-      if (due && car.taxRemind) lines.push('Push ' + (car.taxLeadDays ?? 14) + ' Tage vorher');
       if (insurance) lines.push('Kfz-Versicherung: ' + formatCurrency(insuranceAnnual(insurance)) + '/Jahr');
       if (car.taxAmount != null && insurance) {
         lines.push('Fixkosten zusammen: ' + formatCurrency(Number(car.taxAmount) + insuranceAnnual(insurance)) + '/Jahr');
@@ -5676,7 +5797,7 @@ function mapOverpassFuelStation(item) {
       document.getElementById('carEditId').value='';
       document.getElementById('carSaveBtn').textContent='Auto speichern';
     }
-    function editCar(id){
+    function editCar(id, focusTax=false){
       const car=state.cars.find(c=>c.id===id);if(!car)return;
       document.getElementById('carEditId').value=car.id;
       for(const [id,value] of Object.entries({carName:car.name,carPlate:car.plate,carFuelType:car.fuelType,carOwnership:car.ownership||'private',carCompanyName:car.companyName,carNote:car.note,carActive:isCarActive(car)?'active':'inactive'})){
@@ -5684,10 +5805,14 @@ function mapOverpassFuelStation(item) {
       }
       document.getElementById('carTaxAmount').value=car.taxAmount??'';
       document.getElementById('carTaxDate').value=car.taxDueDate||'';
-      document.getElementById('carTaxLead').value=car.taxLeadDays??14;
-      document.getElementById('carTaxRemind').checked=car.taxRemind===true;
       document.getElementById('carSaveBtn').textContent='Änderungen speichern';
-      els.carForm.scrollIntoView({behavior:'smooth',block:'start'});
+      if (focusTax) {
+        const input = document.getElementById('carTaxAmount');
+        input.scrollIntoView({behavior:'smooth',block:'center'});
+        input.focus({preventScroll:true});
+      } else {
+        els.carForm.scrollIntoView({behavior:'smooth',block:'start'});
+      }
     }
     async function toggleCarActive(id){
       const car=state.cars.find(c=>c.id===id);if(!car)return;
@@ -5711,9 +5836,10 @@ function mapOverpassFuelStation(item) {
         <div class="entry-main"><div class="entry-topline"><span class="entry-type">${escapeHtml(car.name)}</span><span class="entry-datetime">${isCarActive(car)?'🟢 Aktiv':'📁 Archiviert'} · ${escapeHtml(car.fuelType||'')}</span></div>
         <div class="entry-value">${car.plate?escapeHtml(car.plate):'Kein Kennzeichen'}</div><div class="entry-note">${car.note?escapeHtml(car.note):'Keine Notiz'}</div>
         <div class="entry-note">${vehicleCostSummary(car,insuranceByCar[car.id],today)}</div></div>
-        <div class="entry-actions"><button type="button" class="btn ghost" data-car-edit="${car.id}">✎ Bearbeiten</button><button type="button" class="btn ghost" data-car-toggle="${car.id}">${isCarActive(car)?'Archivieren':'Aktivieren'}</button><button class="icon-btn" type="button" data-car-delete="${car.id}" title="Löschen">🗑️</button></div>
+        <div class="entry-actions"><button type="button" class="btn ghost" data-car-edit="${car.id}">✎ Bearbeiten</button><button type="button" class="btn ghost" data-car-tax="${car.id}">Kfz-Steuer</button><button type="button" class="btn ghost" data-car-toggle="${car.id}">${isCarActive(car)?'Archivieren':'Aktivieren'}</button><button class="icon-btn" type="button" data-car-delete="${car.id}" title="Löschen">🗑️</button></div>
       </div>`).join('');
       els.carList.querySelectorAll('[data-car-edit]').forEach(b=>b.addEventListener('click',()=>editCar(b.dataset.carEdit)));
+      els.carList.querySelectorAll('[data-car-tax]').forEach(b=>b.addEventListener('click',()=>editCar(b.dataset.carTax,true)));
       els.carList.querySelectorAll('[data-car-toggle]').forEach(b=>b.addEventListener('click',()=>toggleCarActive(b.dataset.carToggle)));
       els.carList.querySelectorAll('[data-car-delete]').forEach(btn=>btn.addEventListener('click',async()=>{
         const id=btn.dataset.carDelete;
@@ -7036,10 +7162,8 @@ function renderFuelStats() {
       if(state.cars.some(c=>c.id!==editId&&(c.name||'').trim().toLowerCase()===name.toLowerCase()&&(c.plate||'').trim().toLowerCase()===plate.toLowerCase()))return showToast('Dieses Auto ist bereits vorhanden.','error');
       const taxAmount=toNumber(document.getElementById('carTaxAmount').value);
       const taxDueDate=document.getElementById('carTaxDate').value;
-      const taxLeadDays=Number(document.getElementById('carTaxLead').value || 14);
-      const taxRemind=document.getElementById('carTaxRemind').checked;
-      if(taxRemind&&!vehicleTaxDue(taxDueDate,vehicleTaxToday()))return showToast('Bitte für die Steuererinnerung ein gültiges Zahlungsdatum eingeben.','error');
-      const payload={name,plate,fuelType:els.carFuelType.value,ownership:els.carOwnership.value,companyName:els.carCompanyName.value.trim(),note:els.carNote.value.trim(),active:document.getElementById('carActive').value==='active',taxAmount,taxDueDate,taxLeadDays,taxRemind};
+      if(taxDueDate&&!vehicleTaxDue(taxDueDate,vehicleTaxToday()))return showToast('Bitte ein gültiges Zahlungsdatum für die Kfz-Steuer eingeben.','error');
+      const payload={name,plate,fuelType:els.carFuelType.value,ownership:els.carOwnership.value,companyName:els.carCompanyName.value.trim(),note:els.carNote.value.trim(),active:document.getElementById('carActive').value==='active',taxAmount,taxDueDate};
       try{
         if(editId){
           if(state.firebaseEnabled)await updateDoc(doc(state.db,householdBasePath()+'/cars/'+editId),payload);
@@ -9109,7 +9233,7 @@ async function updateRecord(kind, id, payload) {
       const btn=els.exportBackupBtn;
       if(btn){btn.disabled=true;btn.textContent='Sicherung wird erstellt …';}
       try{
-        const payload={format:'verbrauch-zuhause-backup',schemaVersion:2,appVersion:'v188',exportedAt:new Date().toISOString(),householdId:state.householdId||null,source:state.firebaseEnabled?'firestore':'local',collections:{},settings:null,bagSizes:structuredClone(state.bagSizes),localPreferences:{theme:document.documentElement.dataset.theme||'dark',lastBagSize:localStorage.getItem(LOCAL_KEYS.lastBagSize),insurance:insuranceData()}};
+        const payload={format:'verbrauch-zuhause-backup',schemaVersion:2,appVersion:'v189',exportedAt:new Date().toISOString(),householdId:state.householdId||null,source:state.firebaseEnabled?'firestore':'local',collections:{},settings:null,bagSizes:structuredClone(state.bagSizes),localPreferences:{theme:document.documentElement.dataset.theme||'dark',lastBagSize:localStorage.getItem(LOCAL_KEYS.lastBagSize),insurance:insuranceData()}};
         if(state.firebaseEnabled){
           if(!state.db)throw new Error('Firestore-Verbindung nicht bereit.');
           for(const key of BACKUP_COLLECTIONS_V94){const result=await getDocs(collection(state.db,`${householdBasePath()}/${key}`));payload.collections[key]=result.docs.map(mapFirestoreDoc);}
