@@ -1,18 +1,8 @@
 {
   "source": "https://drolshagen.abfuhrtermine.info/dates/exportDates/1/Ics",
   "location": "Drolshagen-Alperscheid",
-  "updatedAt": "2026-12-04T05:20:21.770618+00:00",
+  "updatedAt": "2026-12-07T15:40:24.427830+00:00",
   "events": [
-    {
-      "date": "2026-12-04",
-      "label": "Elektro-/Metallschrott",
-      "kind": "special"
-    },
-    {
-      "date": "2026-12-04",
-      "label": "graue Tonne",
-      "kind": "rest"
-    },
     {
       "date": "2026-12-10",
       "label": "braune Tonne",
@@ -37,6 +27,496 @@
       "date": "2026-12-23",
       "label": "gelbe Tonne/Sack",
       "kind": "yellow"
+    },
+    {
+      "date": "2027-01-02",
+      "label": "graue Tonne",
+      "kind": "rest"
+    },
+    {
+      "date": "2027-01-07",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-01-15",
+      "label": "grüne Tonne",
+      "kind": "paper"
+    },
+    {
+      "date": "2027-01-21",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-01-21",
+      "label": "gelbe Tonne/Sack",
+      "kind": "yellow"
+    },
+    {
+      "date": "2027-01-28",
+      "label": "Altholz",
+      "kind": "special"
+    },
+    {
+      "date": "2027-01-29",
+      "label": "graue Tonne",
+      "kind": "rest"
+    },
+    {
+      "date": "2027-02-04",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-02-05",
+      "label": "Elektro-/Metallschrott",
+      "kind": "special"
+    },
+    {
+      "date": "2027-02-12",
+      "label": "grüne Tonne",
+      "kind": "paper"
+    },
+    {
+      "date": "2027-02-18",
+      "label": "Sperrmüll",
+      "kind": "special"
+    },
+    {
+      "date": "2027-02-18",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-02-18",
+      "label": "gelbe Tonne/Sack",
+      "kind": "yellow"
+    },
+    {
+      "date": "2027-02-26",
+      "label": "graue Tonne",
+      "kind": "rest"
+    },
+    {
+      "date": "2027-03-03",
+      "label": "Schadstoffe Bringsystem",
+      "kind": "special"
+    },
+    {
+      "date": "2027-03-04",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-03-12",
+      "label": "grüne Tonne",
+      "kind": "paper"
+    },
+    {
+      "date": "2027-03-18",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-03-18",
+      "label": "gelbe Tonne/Sack",
+      "kind": "yellow"
+    },
+    {
+      "date": "2027-03-25",
+      "label": "graue Tonne",
+      "kind": "rest"
+    },
+    {
+      "date": "2027-04-01",
+      "label": "Altholz",
+      "kind": "special"
+    },
+    {
+      "date": "2027-04-02",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-04-09",
+      "label": "grüne Tonne",
+      "kind": "paper"
+    },
+    {
+      "date": "2027-04-15",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-04-15",
+      "label": "gelbe Tonne/Sack",
+      "kind": "yellow"
+    },
+    {
+      "date": "2027-04-16",
+      "label": "Elektro-/Metallschrott",
+      "kind": "special"
+    },
+    {
+      "date": "2027-04-22",
+      "label": "Sperrmüll",
+      "kind": "special"
+    },
+    {
+      "date": "2027-04-23",
+      "label": "graue Tonne",
+      "kind": "rest"
+    },
+    {
+      "date": "2027-04-29",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-05-08",
+      "label": "grüne Tonne",
+      "kind": "paper"
+    },
+    {
+      "date": "2027-05-13",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-05-13",
+      "label": "gelbe Tonne/Sack",
+      "kind": "yellow"
+    },
+    {
+      "date": "2027-05-21",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-05-22",
+      "label": "graue Tonne",
+      "kind": "rest"
+    },
+    {
+      "date": "2027-05-28",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-06-03",
+      "label": "Altholz",
+      "kind": "special"
+    },
+    {
+      "date": "2027-06-03",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-06-04",
+      "label": "grüne Tonne",
+      "kind": "paper"
+    },
+    {
+      "date": "2027-06-10",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-06-10",
+      "label": "gelbe Tonne/Sack",
+      "kind": "yellow"
+    },
+    {
+      "date": "2027-06-17",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-06-18",
+      "label": "graue Tonne",
+      "kind": "rest"
+    },
+    {
+      "date": "2027-06-24",
+      "label": "Sperrmüll",
+      "kind": "special"
+    },
+    {
+      "date": "2027-06-24",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-06-25",
+      "label": "Elektro-/Metallschrott",
+      "kind": "special"
+    },
+    {
+      "date": "2027-07-01",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-07-02",
+      "label": "grüne Tonne",
+      "kind": "paper"
+    },
+    {
+      "date": "2027-07-08",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-07-08",
+      "label": "gelbe Tonne/Sack",
+      "kind": "yellow"
+    },
+    {
+      "date": "2027-07-15",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-07-16",
+      "label": "graue Tonne",
+      "kind": "rest"
+    },
+    {
+      "date": "2027-07-21",
+      "label": "Schadstoffe Bringsystem",
+      "kind": "special"
+    },
+    {
+      "date": "2027-07-22",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-07-29",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-07-30",
+      "label": "Altholz",
+      "kind": "special"
+    },
+    {
+      "date": "2027-07-30",
+      "label": "grüne Tonne",
+      "kind": "paper"
+    },
+    {
+      "date": "2027-08-05",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-08-05",
+      "label": "gelbe Tonne/Sack",
+      "kind": "yellow"
+    },
+    {
+      "date": "2027-08-12",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-08-13",
+      "label": "graue Tonne",
+      "kind": "rest"
+    },
+    {
+      "date": "2027-08-19",
+      "label": "Sperrmüll",
+      "kind": "special"
+    },
+    {
+      "date": "2027-08-19",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-08-26",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-08-27",
+      "label": "Elektro-/Metallschrott",
+      "kind": "special"
+    },
+    {
+      "date": "2027-08-27",
+      "label": "grüne Tonne",
+      "kind": "paper"
+    },
+    {
+      "date": "2027-09-02",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-09-02",
+      "label": "gelbe Tonne/Sack",
+      "kind": "yellow"
+    },
+    {
+      "date": "2027-09-09",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-09-10",
+      "label": "graue Tonne",
+      "kind": "rest"
+    },
+    {
+      "date": "2027-09-16",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-09-23",
+      "label": "Altholz",
+      "kind": "special"
+    },
+    {
+      "date": "2027-09-23",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-09-24",
+      "label": "grüne Tonne",
+      "kind": "paper"
+    },
+    {
+      "date": "2027-09-30",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-09-30",
+      "label": "gelbe Tonne/Sack",
+      "kind": "yellow"
+    },
+    {
+      "date": "2027-10-07",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-10-08",
+      "label": "graue Tonne",
+      "kind": "rest"
+    },
+    {
+      "date": "2027-10-14",
+      "label": "Sperrmüll",
+      "kind": "special"
+    },
+    {
+      "date": "2027-10-14",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-10-15",
+      "label": "Elektro-/Metallschrott",
+      "kind": "special"
+    },
+    {
+      "date": "2027-10-22",
+      "label": "grüne Tonne",
+      "kind": "paper"
+    },
+    {
+      "date": "2027-10-28",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-10-28",
+      "label": "gelbe Tonne/Sack",
+      "kind": "yellow"
+    },
+    {
+      "date": "2027-11-06",
+      "label": "graue Tonne",
+      "kind": "rest"
+    },
+    {
+      "date": "2027-11-10",
+      "label": "Schadstoffe Bringsystem",
+      "kind": "special"
+    },
+    {
+      "date": "2027-11-11",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-11-19",
+      "label": "grüne Tonne",
+      "kind": "paper"
+    },
+    {
+      "date": "2027-11-25",
+      "label": "Altholz",
+      "kind": "special"
+    },
+    {
+      "date": "2027-11-25",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-11-25",
+      "label": "gelbe Tonne/Sack",
+      "kind": "yellow"
+    },
+    {
+      "date": "2027-12-03",
+      "label": "Elektro-/Metallschrott",
+      "kind": "special"
+    },
+    {
+      "date": "2027-12-03",
+      "label": "graue Tonne",
+      "kind": "rest"
+    },
+    {
+      "date": "2027-12-08",
+      "label": "Sperrmüll",
+      "kind": "special"
+    },
+    {
+      "date": "2027-12-09",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-12-17",
+      "label": "grüne Tonne",
+      "kind": "paper"
+    },
+    {
+      "date": "2027-12-22",
+      "label": "braune Tonne",
+      "kind": "bio"
+    },
+    {
+      "date": "2027-12-22",
+      "label": "gelbe Tonne/Sack",
+      "kind": "yellow"
+    },
+    {
+      "date": "2027-12-31",
+      "label": "graue Tonne",
+      "kind": "rest"
     }
   ]
 }
