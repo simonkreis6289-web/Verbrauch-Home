@@ -1,13 +1,8 @@
 {
   "source": "https://drolshagen.abfuhrtermine.info/dates/exportDates/1/Ics",
   "location": "Drolshagen-Alperscheid",
-  "updatedAt": "2026-12-10T19:52:01.672967+00:00",
+  "updatedAt": "2026-12-11T21:02:00.367021+00:00",
   "events": [
-    {
-      "date": "2026-12-10",
-      "label": "braune Tonne",
-      "kind": "bio"
-    },
     {
       "date": "2026-12-11",
       "label": "Sperrmüll",
