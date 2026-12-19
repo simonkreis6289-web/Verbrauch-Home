@@ -1,13 +1,8 @@
 {
   "source": "https://drolshagen.abfuhrtermine.info/dates/exportDates/1/Ics",
   "location": "Drolshagen-Alperscheid",
-  "updatedAt": "2026-12-18T10:38:34.859224+00:00",
+  "updatedAt": "2026-12-19T10:08:57.591579+00:00",
   "events": [
-    {
-      "date": "2026-12-18",
-      "label": "grüne Tonne",
-      "kind": "paper"
-    },
     {
       "date": "2026-12-23",
       "label": "braune Tonne",
