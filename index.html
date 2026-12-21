@@ -1203,6 +1203,19 @@ html[data-theme="light"] .fuel-edit-panel{background:white}html[data-theme="ligh
 
 .service-tire-nav{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 12px}.service-tire-nav .btn{min-width:180px}.service-tire-page[hidden]{display:none!important}.service-tire-page .service-tire-panels{margin-top:16px}@media(max-width:650px){.service-tire-nav .btn{flex:1;min-width:0}}
 .service-tire-panels{display:grid;gap:22px;margin-top:20px}.service-tire-panel{padding:20px;border:1px solid rgba(125,145,160,.28);border-radius:18px;background:rgba(125,150,180,.035)}.service-panel-head{margin-bottom:16px}.service-panel-head h3{margin:0 0 6px;font-size:1.12rem}.service-panel-head p{margin:0}.service-tire-panel .service-detail-list{grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.service-tire-panel .service-detail{background:rgba(125,145,160,.06)}.service-tire-panel .service-detail .btn{margin-top:10px}.service-hint{font-size:.87rem;margin:12px 0 0}.service-slot select{min-width:0}.service-tire-panel .form-grid{margin-top:14px}@media(max-width:650px){.service-tire-panel{padding:13px}.service-tire-panel .service-detail-list{grid-template-columns:1fr}}
+.service-axle{grid-template-columns:minmax(0,1fr) minmax(0,.82fr) minmax(0,1fr)}
+.service-wheel,.service-car-body{display:flex;flex-direction:column;justify-content:center;align-items:center;overflow-wrap:anywhere;line-height:1.3}
+.service-wheel.mounted{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 7%,transparent)}
+.service-wheel.mounted small{font-size:.8rem;margin:0;opacity:1}
+.service-wheel b,.service-tire-total{font-weight:750;color:var(--primary);margin-top:5px;font-variant-numeric:tabular-nums}
+.service-wheel b{font-size:clamp(.83rem,3.8vw,1rem)}
+#serviceTireMountInfo:not([hidden]){display:grid;gap:3px;text-align:center;padding:11px 6px;border:1px solid var(--line);border-radius:14px;background:var(--app-inner);font-size:.92rem}
+#serviceTireMountInfo span+span{font-size:.86rem;color:var(--muted)}
+.service-tire-panel,.service-tire-panel .service-detail,.service-slot select{min-width:0;overflow-wrap:anywhere}
+.service-tire-actions{display:flex;flex-wrap:wrap;column-gap:8px}
+.service-tire-actions .btn{flex:1 1 auto;padding:10px;font-size:.88rem;min-height:44px}
+.service-tire-actions .btn[data-service-delete-tire]{border-color:var(--danger);color:var(--danger)}
+@media(max-width:650px){.service-tire-nav .btn{padding:10px 4px;font-size:clamp(.75rem,3.6vw,.95rem)}.service-car-body{font-size:.85rem}}
 </style>
 <style>
 .analysis-filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:20px 0}.analysis-filters label{display:flex;flex-direction:column;gap:6px;flex:1 1 160px}.analysis-filters input,.analysis-filters select{width:100%}.analysis-table-scroll{width:100%;overflow-x:auto;margin-top:16px}.analysis-table{width:100%;border-collapse:collapse;min-width:760px;font-size:.9rem}.analysis-table th,.analysis-table td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.analysis-table th{color:var(--muted);font-weight:700}.analysis-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin:18px 0}.analysis-stats>div{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card-solid)}.analysis-stats small{display:block;color:var(--muted);margin-bottom:7px}.analysis-stats strong{font-size:1.15rem}
@@ -1310,7 +1323,7 @@ html[data-theme="light"] .fuel-edit-panel{background:white}html[data-theme="ligh
       </div>
       <div class="hero-v94-meta">
         <div class="hero-v94-clock" id="headerClock" aria-label="Aktuelles Datum und Uhrzeit">Datum und Uhrzeit</div>
-        <div class="hero-v94-version">Version <strong>v197</strong> · 1.3.1.226<br><small>Letzte Änderung: 03.12.2026</small><div id="githubTokenHeader" class="token-header-status" aria-live="polite"><span class="token-state token-unknown">GitHub-Tokens: Datum fehlt</span></div></div>
+        <div class="hero-v94-version">Version <strong>v198</strong> · 1.3.1.227<br><small>Letzte Änderung: 21.12.2026</small><div id="githubTokenHeader" class="token-header-status" aria-live="polite"><span class="token-state token-unknown">GitHub-Tokens: Datum fehlt</span></div></div>
       </div>
     </header>
     <nav class="tabs nav-v94" id="mainTabs" aria-label="Hauptnavigation"></nav>
@@ -1995,15 +2008,15 @@ html[data-theme="light"] .fuel-edit-panel{background:white}html[data-theme="ligh
 <div class="form-grid"><label>Fahrzeug<select id="serviceCarSelect"></select></label><label>Letzter bekannter Kilometerstand<input id="serviceKnownMileage" type="number" readonly /></label></div>
 <div id="serviceSummary" class="service-metrics"></div>
 <div class="service-toolbar"><label>Bereich auswählen<select id="serviceModule"><option value="reifen">🛞 Reifen & Radpositionen</option><option value="bremsen">🛑 Bremsen</option><option value="hu">📋 HU / AU</option><option value="wartung">🔧 Ölwechsel & Wartung</option><option value="kosten">💶 Kosten & Rechnungen</option><option value="historie">📚 Gesamte Historie</option><option value="optionen">⚙️ Optionen</option></select></label><button id="serviceExportPdf" type="button" class="btn secondary">📄 Serviceheft als PDF</button></div></section>
-<section class="card wide service-module" data-service-module="reifen"><div class="card-head"><div><p class="section-kicker">Vier Räder · individuelle Laufleistung</p><h2>🛞 Reifen & Positionen</h2><p class="muted">Jeder Reifen behält seine Kilometer beim Umstecken. Ein neuer Reifen erhält eine neue Kennung und beginnt bei 0 km.</p></div></div>
+<section class="card wide service-module" data-service-module="reifen"><div class="card-head"><div><p class="section-kicker">Vier Räder · individuelle Laufleistung</p><h2>🛞 Reifen & Positionen</h2><p class="muted">Die Kilometer am Rad zeigen die gesamte Laufleistung des Reifens. Sie bleibt beim Umstecken erhalten.</p></div></div>
 <nav class="service-tire-nav" aria-label="Reifenbereich auswählen"><button type="button" class="btn primary" data-service-tire-page-button="montage" aria-pressed="true">🚘 Reifenmontage</button><button type="button" class="btn secondary" data-service-tire-page-button="verwaltung" aria-pressed="false">🛞 Reifenverwaltung</button></nav>
-<div class="service-tire-page" data-service-tire-page="montage"><div class="service-vehicle"><div class="service-axle"><div class="service-wheel" id="serviceWheelVL"></div><div class="service-car-body"><span>FRONT</span><span>🚘</span></div><div class="service-wheel" id="serviceWheelVR"></div></div><div class="service-axle"><div class="service-wheel" id="serviceWheelHL"></div><div class="service-car-body service-car-rear">HECK</div><div class="service-wheel" id="serviceWheelHR"></div></div></div>
-<div class="service-tire-panels"><div class="service-tire-panel"><div class="service-panel-head"><h3>Reifenmontage</h3><p class="muted">Vorhandene Reifen den vier Positionen zuordnen. Die Kilometer laufen beim Umstecken mit dem Reifen weiter.</p></div>
+<div class="service-tire-page" data-service-tire-page="montage"><div class="service-vehicle"><div id="serviceTireMountInfo" hidden></div><div class="service-axle"><div class="service-wheel" id="serviceWheelVL"></div><div class="service-car-body"><span>FRONT</span><span>🚘</span></div><div class="service-wheel" id="serviceWheelVR"></div></div><div class="service-axle"><div class="service-wheel" id="serviceWheelHL"></div><div class="service-car-body service-car-rear">HECK</div><div class="service-wheel" id="serviceWheelHR"></div></div></div>
+<div class="service-tire-panels"><div class="service-tire-panel"><div class="service-panel-head"><h3 id="serviceTireFormTitle">Neue Montage</h3><p class="muted">Datum und Kilometerstand beim Wechsel eintragen und die vier Reifen zuordnen.</p></div>
 <form id="serviceTireForm" class="form-grid"><input type="hidden" id="serviceTireEditId"/><label>Montagedatum<input id="serviceTireDate" type="date" required /></label><label>Kilometerstand bei Montage<input id="serviceTireKm" type="number" min="0" required /></label><div class="span-12"><h3>Positionen zuordnen</h3><div id="serviceTireSlots" class="service-slot-grid"></div></div><label class="span-12">Notiz<input id="serviceTireNotes" placeholder="z. B. Reifen umgesteckt, Räder ausgewuchtet" /></label><div class="form-actions span-12"><button class="btn primary" type="submit">Montage speichern</button><button class="btn ghost" type="reset">Zurücksetzen</button></div></form></div></div></div>
 <div class="service-tire-page" data-service-tire-page="verwaltung" hidden><div class="service-tire-panels"><div class="service-tire-panel"><div class="service-panel-head"><h3>Reifenverwaltung</h3><p class="muted">Reifen einmalig erfassen, unabhängig von der Montage. Jeder Reifen besitzt eine dauerhafte Nummer und eine eigene Laufleistung.</p></div>
 <div id="serviceTireInventory" class="service-detail-list"></div>
 <form id="serviceTireCreateForm" class="form-grid"><label>Reifennummer<input id="serviceNewTireNumber" type="number" min="1" step="1" placeholder="Automatisch" /></label><label>Reifentyp<select id="serviceNewTireSeason"><option value="sommer">Sommerreifen</option><option value="winter">Winterreifen</option><option value="ganzjahr">Ganzjahresreifen</option></select></label><label>Hersteller / Modell<input id="serviceNewTireModel" placeholder="z. B. Michelin Pilot Sport" /></label><label>Größe<input id="serviceNewTireSize" placeholder="205/55 R16" /></label><label>DOT<input id="serviceNewTireDot" placeholder="z. B. 2525" /></label><label>Profiltiefe (mm)<input id="serviceNewTireDepth" type="number" min="0" max="20" step="0.1" placeholder="z. B. 8" /></label><label>Lagerort<input id="serviceNewTireStorage" placeholder="z. B. Garage" /></label><label>Bereits gefahrene km<input id="serviceNewTireStartKm" type="number" min="0" step="1" value="0" /></label><div class="form-actions span-12"><button class="btn primary" type="submit">＋ Reifen anlegen</button><button class="btn ghost" type="reset">Eingaben leeren</button></div></form>
-<p class="muted service-hint">Beim Ersetzen wird der alte Reifen ausgemustert und ein neuer mit 0 km angelegt. Bereits gefahrene Kilometer bleiben in der Historie erhalten.</p></div>
+<p class="muted service-hint">Ausgemusterte Reifen bleiben mit ihrer Laufleistung im Bestand. Beim Löschen wird der Reifen auch aus den Montagen entfernt.</p></div>
 </div></div>
 </section>
 <section class="card wide service-module" data-service-module="bremsen" hidden><div class="card-head"><div><p class="section-kicker">Vier Radpositionen</p><h2>🛑 Bremsscheiben & Beläge</h2><p class="muted">Für jede Radposition dokumentieren, wann Scheiben und Beläge erneuert wurden und wie viele Kilometer sie seitdem gefahren sind.</p></div></div><div id="serviceBrakeOverview" class="service-brake-grid"></div>
@@ -5501,7 +5514,7 @@ function mapOverpassFuelStation(item) {
     const serviceEl=id=>document.getElementById(id);
     const serviceRows=()=>state.maintenanceEntries.filter(r=>r.carId===serviceSelectedCarId&&r.category!=='reifenbestand');
     const serviceNum=n=>Number(n||0).toLocaleString('de-DE');
-    const serviceDate=d=>d?new Date(d+'T12:00:00').toLocaleDateString('de-DE'):'';
+    const serviceDate=d=>d?new Date(String(d).slice(0,10)+'T12:00:00').toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'}):'';
     const serviceMoney=n=>Number(n||0).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
     const serviceToday=()=>new Date().toLocaleDateString('en-CA');
     const serviceId=()=>typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():generateId();
@@ -5519,34 +5532,214 @@ function mapOverpassFuelStation(item) {
     function servicePayloadBase(category,date,mileage,title,extra={}){if(!serviceSelectedCarId)throw Error('Bitte Fahrzeug auswählen.');if(!date||!title)throw Error('Datum und Bezeichnung fehlen.');if(mileage!==null&&(!Number.isFinite(mileage)||mileage<0))throw Error('Kilometerstand ungültig.');return {carId:serviceSelectedCarId,category,date,mileage,title,createdAt:new Date().toISOString(),...extra};}
     async function serviceWrite(payload,id=''){if(id){if(state.firebaseEnabled)await setDoc(doc(state.db,`${householdBasePath()}/maintenanceEntries/${id}`),{...payload,updatedAt:new Date().toISOString()},{merge:true});else await updateRecord('maintenanceEntries',id,payload);}else await saveRecord('maintenanceEntries',payload);serviceResetForms();showToast('Eintrag gespeichert.','success');renderService();}
     async function serviceSubmit(event,build,editId){event.preventDefault();const btn=event.submitter;if(btn)btn.disabled=true;try{await serviceWrite(build(),serviceEl(editId).value);}catch(e){console.error('Service speichern',e);showToast('Speichern fehlgeschlagen: '+e.message,'error');}finally{if(btn)btn.disabled=false;}}
-    function serviceTireEvents(){return serviceRecords('reifen').filter(r=>Array.isArray(r.tireSlots)).sort((a,b)=>String(a.date).localeCompare(String(b.date))||Number(a.mileage||0)-Number(b.mileage||0));}
-    function serviceTireState(){const events=serviceTireEvents(),currentKm=serviceKnownKm(serviceSelectedCarId),distance={},inventory={},slots={};let previous=null;
-      for(const event of events){const km=Number(event.mileage);if(previous&&Number.isFinite(km)){const delta=Math.max(0,km-Number(previous.mileage||0));for(const id of new Set(Object.values(previous.tireSlots||{}).filter(Boolean)))distance[id]=(distance[id]||0)+delta;}
-        for(const t of event.tireInventory||[]){if(t.id)inventory[t.id]={...inventory[t.id],...t};}
-        for(const id of Object.values(event.tireSlots||{})){if(id&&!inventory[id])inventory[id]={id,number:id};if(id&&distance[id]==null)distance[id]=0;}
-        previous=event;
+    // Gespeicherte Montagen verwenden VL/VR/HL/HR. Ältere Listen ebenfalls lesen.
+    function serviceMountSlots(slots) {
+      const result = {};
+      const positions = Object.keys(SERVICE_POS);
+      for (const [i, pos] of positions.entries()) {
+        const value = Array.isArray(slots) ? slots[i] : slots?.[pos];
+        const key = value?.pos ?? value?.position ?? pos;
+        const id = value?.tireId ?? value?.id ?? value;
+        if (positions.includes(key) && (typeof id === 'string' || typeof id === 'number') && id !== '') {
+          result[key] = String(id);
+        }
       }
-      // Eigenständige Reifenbestände ergänzen; frühere Montagen bleiben lesbar.
-      for(const r of serviceRecords('reifenbestand').reverse()){
-        if(r.tire?.id)inventory[r.tire.id]={...inventory[r.tire.id],...r.tire,recordId:r.id};
+      return result;
+    }
+
+    function serviceTireEvents() {
+      return serviceRecords('reifen')
+        .filter(r => r.tireSlots && typeof r.tireSlots === 'object')
+        .map(r => ({ ...r, date: String(r.date).slice(0, 10), tireSlots: serviceMountSlots(r.tireSlots) }))
+        .sort((a, b) => a.date.localeCompare(b.date) || a.mileage - b.mileage
+          || String(a.createdAt || '').localeCompare(String(b.createdAt || '')));
+    }
+
+    function serviceTireState() {
+      const events = serviceTireEvents();
+      const currentKm = serviceKnownKm(serviceSelectedCarId);
+      const inventory = Object.create(null), distance = Object.create(null);
+      let slots = {}, lastKm = null;
+      // Eine Strecke zählt nur für die Reifen, die zu ihrem Beginn montiert waren.
+      function advance(km) {
+        const next = toNumber(km);
+        if (next == null || next < 0 || (lastKm != null && next < lastKm)) return;
+        if (lastKm != null) {
+          const delta = next - lastKm;
+          for (const id of new Set(Object.values(slots))) distance[id] = (distance[id] || 0) + delta;
+        }
+        lastKm = next;
       }
-      if(previous&&currentKm!=null){const delta=Math.max(0,currentKm-Number(previous.mileage||0));for(const id of new Set(Object.values(previous.tireSlots||{}).filter(Boolean)))distance[id]=(distance[id]||0)+delta;Object.assign(slots,previous.tireSlots||{});}
-      else if(previous)Object.assign(slots,previous.tireSlots||{});
-      return {events,currentKm,inventory,distance,slots};}
+      for (const event of events) {
+        advance(event.mileage);
+        slots = event.tireSlots;
+        for (const t of event.tireInventory || []) {
+          if (t?.id) inventory[t.id] = { ...inventory[t.id], ...t, id: String(t.id) };
+        }
+        for (const id of Object.values(slots)) inventory[id] ??= { id };
+      }
+      advance(currentKm);
+      for (const r of serviceRecords('reifenbestand').reverse()) {
+        const t = r.tire;
+        if (t?.id) inventory[t.id] = { ...inventory[t.id], ...t, id: String(t.id), recordId: r.id };
+      }
+      // Anfangslaufleistung nur einmal addieren, auch nach mehreren Positionswechseln.
+      for (const t of Object.values(inventory)) {
+        distance[t.id] = (distance[t.id] || 0) + Math.max(0, toNumber(t.startKm) ?? 0);
+      }
+      return { events, currentKm, inventory, distance, slots };
+    }
     function serviceTireNumber(inventory){const used=new Set(Object.values(inventory).map(t=>Number(t.number)).filter(Number.isFinite));let i=1;while(used.has(i))i++;return i;}
-    function serviceRenderTireSlots(){const st=serviceTireState();const old={};document.querySelectorAll('[data-service-tire-slot]').forEach(el=>old[el.dataset.serviceTireSlot]=el.value);
-      const opts=Object.values(st.inventory).filter(t=>!t.retired).sort((a,b)=>Number(a.number||0)-Number(b.number||0)).map(t=>`<option value="${escapeHtml(t.id)}">Reifen ${escapeHtml(String(t.number||'?'))} · ${escapeHtml(t.season||'')} · ${escapeHtml(t.model||'')}</option>`).join('');
-      serviceEl('serviceTireSlots').innerHTML=Object.entries(SERVICE_POS).map(([key,label])=>`<label class="service-slot"><strong>${label} (${key})</strong><select data-service-tire-slot="${key}"><option value="">Bitte Reifen auswählen</option>${opts}</select></label>`).join('');
-      for(const key of Object.keys(SERVICE_POS)){const el=document.querySelector(`[data-service-tire-slot="${key}"]`);const previous=old[key]||st.slots[key]||'';el.value=[...el.options].some(o=>o.value===previous)?previous:'';}
+
+    function serviceRenderTireSlots(st = serviceTireState()) {
+      const host = serviceEl('serviceTireSlots');
+      const editId = serviceEl('serviceTireEditId').value;
+      const edit = st.events.find(e => e.id === editId);
+      const selected = { ...(edit?.tireSlots ?? st.slots) };
+      if (host.dataset.carId !== serviceSelectedCarId) delete host.dataset.dirty;
+      if (host.dataset.dirty) {
+        host.querySelectorAll('select').forEach(el => selected[el.dataset.serviceTireSlot] = el.value);
+      }
+      host.dataset.carId = serviceSelectedCarId;
+      const opts = Object.values(st.inventory)
+        .filter(t => !t.retired || (edit && Object.values(edit.tireSlots).includes(t.id)))
+        .sort((a,b) => a.number - b.number)
+        .map(t => `<option value="${escapeHtml(t.id)}">Reifen ${escapeHtml(t.number || '?')} · ${escapeHtml(t.season || '')} · ${escapeHtml(t.model || '')}</option>`).join('');
+      host.innerHTML = Object.entries(SERVICE_POS).map(([key,label]) =>
+        `<label class="service-slot"><strong>${label} (${key})</strong><select data-service-tire-slot="${key}"><option value="">Bitte Reifen auswählen</option>${opts}</select></label>`
+      ).join('');
+      for (const el of host.querySelectorAll('select')) {
+        el.value = selected[el.dataset.serviceTireSlot] || '';
+        if (el.selectedIndex < 0) el.value = '';
+      }
+      serviceEl('serviceTireFormTitle').textContent = editId ? 'Montage bearbeiten' : 'Neue Montage';
     }
-    function serviceRenderTires(){const st=serviceTireState();for(const pos of Object.keys(SERVICE_POS)){const tire=st.inventory[st.slots[pos]];serviceEl('serviceWheel'+pos).innerHTML=`<strong>${pos}</strong>${tire?`Reifen ${escapeHtml(String(tire.number||'?'))}<small>${serviceNum(st.distance[tire.id]||0)} km</small>`:'<small>Keine Zuordnung</small>'}`;}
-      serviceEl('serviceTireInventory').innerHTML=Object.values(st.inventory).sort((a,b)=>Number(a.number||0)-Number(b.number||0)).map(t=>`<div class="service-detail"><strong>🛞 Reifen ${escapeHtml(String(t.number||'?'))}${t.retired?' · Ausgemustert':''}</strong><div>${escapeHtml(t.season||'')} · ${escapeHtml(t.model||'')} · ${escapeHtml(t.size||'')} ${t.dot?'· DOT '+escapeHtml(t.dot):''}</div><small>${serviceNum((st.distance[t.id]||0)+Number(t.startKm||0))} km gesamt · ${Object.keys(st.slots).find(pos=>st.slots[pos]===t.id)||'Nicht montiert'}${t.depth!==''&&t.depth!=null?' · Profil '+escapeHtml(String(t.depth))+' mm':''}${t.storage?' · Lager: '+escapeHtml(t.storage):''}</small>${t.recordId&&!t.retired?`<div><button type="button" class="btn ghost" data-service-retire-tire="${escapeHtml(t.recordId)}">Reifen ausmustern / ersetzen</button></div>`:''}</div>`).join('')||'<p class="muted">Noch keine Reifen vorhanden. Lege unten den ersten Reifen an.</p>';
-      serviceRenderTireSlots();
+
+    function serviceRenderTires() {
+      const st = serviceTireState(), last = st.events.at(-1);
+      const seasons = {sommer:'Sommer', winter:'Winter', ganzjahr:'Ganzjahr'};
+      const info = serviceEl('serviceTireMountInfo');
+      info.hidden = !last;
+      if (last) {
+        const km = toNumber(last.mileage);
+        info.innerHTML = `<strong>Letzte Montage</strong>
+          <span>${serviceDate(last.date)}${km != null ? ' bei ' + serviceNum(km) + ' km' : ''}</span>
+          ${km != null && st.currentKm != null ? `<span>Seitdem ${serviceNum(Math.max(0, st.currentKm - km))} km · Stand ${serviceNum(st.currentKm)} km</span>` : ''}`;
+      }
+      for (const pos of Object.keys(SERVICE_POS)) {
+        const tire = st.inventory[st.slots[pos]];
+        const wheel = serviceEl('serviceWheel' + pos);
+        wheel.classList.toggle('mounted', !!tire);
+        wheel.innerHTML = `<strong>${pos}</strong>` + (tire
+          ? `<span>Reifen ${escapeHtml(tire.number || '?')}</span>
+             ${tire.season ? `<small>${escapeHtml(seasons[tire.season] || tire.season)}</small>` : ''}
+             <b>${serviceNum(st.distance[tire.id])} km</b>`
+          : '<small>Keine Zuordnung</small>');
+      }
+      serviceEl('serviceTireInventory').innerHTML = Object.values(st.inventory)
+        .sort((a,b) => a.number - b.number)
+        .map(t => {
+          const pos = Object.keys(st.slots).find(key => st.slots[key] === t.id);
+          const details = [seasons[t.season] || t.season, t.model, t.size, t.dot && 'DOT ' + t.dot].filter(Boolean).map(escapeHtml).join(' · ');
+          return `<div class="service-detail">
+            <strong>🛞 Reifen ${escapeHtml(t.number || '?')}${t.retired ? ' · Ausgemustert' : ''}</strong>
+            <div>${details}</div>
+            <div class="service-tire-total">${serviceNum(st.distance[t.id])} km gesamt · ${pos || 'Nicht montiert'}</div>
+            <small>${[t.depth !== '' && t.depth != null && 'Profil ' + t.depth + ' mm', t.storage && 'Lager: ' + t.storage].filter(Boolean).map(escapeHtml).join(' · ')}</small>
+            <div class="service-tire-actions">
+              ${t.recordId && !t.retired ? `<button type="button" class="btn ghost" data-service-retire-tire="${escapeHtml(t.recordId)}">Reifen ausmustern / ersetzen</button>` : ''}
+              <button type="button" class="btn ghost" data-service-delete-tire="${escapeHtml(t.id)}">Reifen löschen</button>
+            </div></div>`;
+        }).join('') || '<p class="muted">Noch keine Reifen vorhanden. Lege unten den ersten Reifen an.</p>';
+      serviceRenderTireSlots(st);
     }
+    // Nur diesen Reifen entfernen. Die Montage bleibt als Kilometergrenze für die anderen Räder erhalten.
+    function serviceTireRemoval(row, carId, tireId) {
+      if (row.carId !== carId) return;
+      if (row.category === 'reifenbestand' && row.tire && String(row.tire.id) === tireId) return null;
+      if (row.category !== 'reifen') return;
+      const patch = {};
+      const slots = serviceMountSlots(row.tireSlots);
+      if (Object.values(slots).includes(tireId)) {
+        for (const pos of Object.keys(slots)) {
+          if (slots[pos] === tireId) slots[pos] = '';
+        }
+        patch.tireSlots = slots;
+      }
+      if (Array.isArray(row.tireInventory) && row.tireInventory.some(t => String(t?.id) === tireId)) {
+        patch.tireInventory = row.tireInventory.filter(t => String(t?.id) !== tireId);
+      }
+      if (Object.keys(patch).length) return patch;
+    }
+
+    async function serviceDeleteTire(e) {
+      const btn = e.target.closest('[data-service-delete-tire]');
+      if (!btn) return;
+      const id = btn.dataset.serviceDeleteTire, carId = serviceSelectedCarId;
+      const {inventory, slots} = serviceTireState();
+      const tire = inventory[id];
+      if (!tire) return;
+      const pos = Object.keys(slots).find(key => slots[key] === id);
+      const changes = new Map();
+      for (const row of state.maintenanceEntries) {
+        const patch = serviceTireRemoval(row, carId, id);
+        if (patch !== undefined) changes.set(row, patch);
+      }
+      const message = [
+        `Reifen ${tire.number || '?'}${tire.model ? ' (' + tire.model + ')' : ''} endgültig löschen?`,
+        pos && `Die Position ${pos} wird frei.`,
+        [...changes.values()].some(Boolean) && 'Der Reifen wird auch aus bisherigen Montagen entfernt. Datum, Kilometerstände und die anderen Reifen bleiben erhalten.'
+      ].filter(Boolean).join('\n\n');
+      if (!changes.size || !confirm(message)) return;
+      btn.disabled = true;
+      try {
+        if (state.firebaseEnabled) {
+          const base = householdBasePath() + '/maintenanceEntries/';
+          const refs = [...changes.keys()].map(row => doc(state.db, base + row.id));
+          // Beim erneuten Versuch die aktuellen Zuordnungen der anderen Reifen übernehmen.
+          await runTransaction(state.db, async tx => {
+            const docs = await Promise.all(refs.map(ref => tx.get(ref)));
+            for (const snap of docs) {
+              if (!snap.exists()) continue;
+              const patch = serviceTireRemoval(snap.data(), carId, id);
+              if (patch === null) tx.delete(snap.ref);
+              else if (patch) tx.update(snap.ref, patch);
+            }
+          });
+        } else {
+          const original = state.maintenanceEntries;
+          state.maintenanceEntries = original.filter(r => changes.get(r) !== null)
+            .map(r => changes.has(r) ? { ...r, ...changes.get(r) } : r);
+          try { persistLocalSnapshot(); }
+          catch (err) { state.maintenanceEntries = original; throw err; }
+        }
+        renderService();
+        showToast('Reifen gelöscht.', 'success');
+      } catch (err) {
+        showToast('Löschen fehlgeschlagen: ' + err.message, 'error');
+      } finally { btn.disabled = false; }
+    }
+
     function serviceTirePayload(){const date=serviceEl('serviceTireDate').value,kmText=serviceEl('serviceTireKm').value,km=Number(kmText),st=serviceTireState(),slots={},chosen=new Set();if(kmText==='')throw Error('Kilometerstand fehlt.');
-      for(const pos of Object.keys(SERVICE_POS)){const id=document.querySelector(`[data-service-tire-slot="${pos}"]`).value;if(!id||!st.inventory[id]||st.inventory[id].retired)throw Error('Bitte für '+pos+' einen vorhandenen Reifen auswählen.');if(chosen.has(id))throw Error('Ein Reifen kann nicht gleichzeitig an zwei Positionen montiert werden.');chosen.add(id);slots[pos]=id;}
-      const last=st.events.at(-1);if(last&&km<Number(last.mileage||0))throw Error('Montage-Kilometerstand liegt vor dem letzten Reifenwechsel. Ältere Wechsel bitte chronologisch erfassen.');
-      return servicePayloadBase('reifen',date,km,'Reifenmontage',{tireSlots:slots,tireInventory:[],notes:serviceEl('serviceTireNotes').value.trim(),totalCost:0,remind:false});
+      const editId = serviceEl('serviceTireEditId').value;
+      const edit = st.events.find(e => e.id === editId);
+      if (editId && !edit) throw Error('Montage nicht mehr vorhanden. Bitte das Formular zurücksetzen.');
+      for (const pos of Object.keys(SERVICE_POS)) {
+        const id = document.querySelector(`[data-service-tire-slot="${pos}"]`).value;
+        if (!id || !st.inventory[id] || (st.inventory[id].retired && edit?.tireSlots[pos] !== id)) {
+          throw Error('Bitte für ' + pos + ' einen vorhandenen Reifen auswählen.');
+        }
+        if (chosen.has(id)) throw Error('Ein Reifen kann nicht gleichzeitig an zwei Positionen montiert werden.');
+        chosen.add(id);
+        slots[pos] = id;
+      }
+      const index = edit ? st.events.indexOf(edit) : st.events.length;
+      const before = st.events[index - 1], after = st.events[index + 1];
+      if (before && (date < before.date || km < before.mileage)) throw Error('Datum oder Kilometerstand liegt vor dem vorherigen Reifenwechsel.');
+      if (after && (date > after.date || km > after.mileage)) throw Error('Datum oder Kilometerstand liegt nach dem nächsten Reifenwechsel.');
+      const payload = servicePayloadBase('reifen',date,km,'Reifenmontage',{tireSlots:slots,tireInventory:edit?.tireInventory || [],notes:serviceEl('serviceTireNotes').value.trim(),totalCost:0,remind:false});
+      if (edit?.createdAt) payload.createdAt = edit.createdAt;
+      return payload;
     }
     function serviceTireNewPayload(){const st=serviceTireState();const numberText=serviceEl('serviceNewTireNumber').value,number=numberText===''?serviceTireNumber(st.inventory):Number(numberText);if(!Number.isSafeInteger(number)||number<1)throw Error('Reifennummer muss eine positive ganze Zahl sein.');if(Object.values(st.inventory).some(t=>Number(t.number)===number))throw Error('Reifennummer bereits vergeben.');
       const depth=serviceEl('serviceNewTireDepth').value,initial=serviceEl('serviceNewTireStartKm').value;
@@ -5569,7 +5762,7 @@ function mapOverpassFuelStation(item) {
     function serviceHistoryMarkup(rows){const km=serviceKnownKm(serviceSelectedCarId);return rows.length?rows.map(r=>{const status=serviceStatus(r,km),tasks=(r.tasks||[]).map(t=>escapeHtml(t)).join(' · '),photos=(r.photos||[]).filter(x=>/^data:image\/jpeg;base64,/.test(x)).map((p,i)=>`<a href="${p}" target="_blank" rel="noopener"><img class="service-history-image" src="${p}" alt="Rechnung ${i+1}" /></a>`).join('');return `<article class="entry-item"><div class="entry-main"><div class="entry-topline"><span class="entry-type">${escapeHtml(SERVICE_CATEGORIES[r.category]||'Wartung')}: ${escapeHtml(r.title||'')}</span><span class="entry-datetime">${serviceDate(r.date)}${r.mileage!=null?' · '+serviceNum(r.mileage)+' km':''}</span></div>${r.costType?`<p>${escapeHtml(r.costType)}</p>`:''}${tasks?`<p class="entry-note">${tasks}</p>`:''}${r.notes?`<p class="entry-note">${escapeHtml(r.notes)}</p>`:''}${r.totalCost?`<div class="entry-value">${serviceMoney(r.totalCost)}</div>`:''}${status?`<small>${status} ${r.nextDate?'· '+serviceDate(r.nextDate):''}${r.nextMileage!=null?' · '+serviceNum(r.nextMileage)+' km':''}</small>`:''}${photos}${/^https:\/\//.test(r.receiptUrl||'')?`<a href="${escapeHtml(r.receiptUrl)}" target="_blank" rel="noopener">Beleg öffnen</a>`:''}</div><div class="entry-actions"><button class="btn ghost" type="button" data-service-edit="${escapeHtml(r.id)}">✎ Bearbeiten</button><button class="icon-btn" type="button" data-service-delete="${escapeHtml(r.id)}" title="Löschen">🗑️</button></div></article>`;}).join(''):'<div class="empty-state">Noch keine Einträge vorhanden.</div>';}
     function renderService(){const select=serviceEl('serviceCarSelect');if(!select)return;if(!serviceSelectedCarId||!state.cars.some(c=>c.id===serviceSelectedCarId))serviceSelectedCarId=state.selectedAnalyticsCarId||state.cars[0]?.id||'';const opts=state.cars.map(c=>`<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}${c.active===false?' (archiviert)':''}</option>`).join('');if(select.innerHTML!==opts)select.innerHTML=opts;select.value=serviceSelectedCarId;const km=serviceKnownKm(serviceSelectedCarId);serviceEl('serviceKnownMileage').value=km??'';const rows=serviceRows(),cost=rows.reduce((sum,r)=>sum+Number(r.totalCost||0),0),upcoming=rows.filter(r=>r.remind&&(r.nextDate||r.nextMileage!=null)).filter(r=>!rows.some(other=>other.id!==r.id&&other.category===r.category&&String(other.date)>String(r.date)));serviceEl('serviceSummary').innerHTML=`<div class="service-metric"><small>Einträge</small><strong>${rows.length}</strong></div><div class="service-metric"><small>Erfasste Kosten</small><strong>${serviceMoney(cost)}</strong></div><div class="service-metric"><small>Offene Wartungspläne</small><strong>${upcoming.length}</strong></div>`;
       serviceRenderTires();serviceRenderBrakes();const hu=serviceLatest('hu');serviceEl('serviceHuOverview').innerHTML=hu?`<div class="service-detail"><strong>Letzte HU: ${serviceDate(hu.date)}</strong><br>${escapeHtml(hu.huResult||'')} · ${serviceNum(hu.mileage)} km<br>Nächste HU: ${serviceDate(hu.nextDate)||'Nicht festgelegt'} · ${serviceStatus(hu,km)}</div>`:'<p class="muted">Noch keine HU/AU erfasst.</p>';serviceEl('serviceCostOverview').innerHTML=`<div class="service-metric"><small>Gesamtkosten</small><strong>${serviceMoney(cost)}</strong></div><div class="service-metric"><small>Kosteneinträge</small><strong>${serviceRecords('kosten').length}</strong></div>`;const types=serviceCostTypes(),typeSelect=serviceEl('serviceCostType'),old=typeSelect.value;typeSelect.innerHTML=types.map(t=>`<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');if(types.includes(old))typeSelect.value=old;serviceEl('serviceCostTypesList').innerHTML=types.map(t=>`<div class="service-detail">${escapeHtml(t)}${SERVICE_DEFAULT_COST_TYPES.includes(t)?'':' <button class="btn ghost" type="button" data-service-remove-type="'+escapeHtml(t)+'">Entfernen</button>'}</div>`).join('');serviceEl('serviceHistory').innerHTML=serviceHistoryMarkup([...rows].sort((a,b)=>String(b.date).localeCompare(String(a.date))));serviceEl('serviceFilteredHistory').innerHTML=serviceHistoryMarkup(serviceRecords(serviceModule));}
-    function serviceEdit(id){const r=state.maintenanceEntries.find(x=>x.id===id);if(!r)return;serviceSelectedCarId=r.carId;const module=r.category==='reifen'?'reifen':r.category==='bremsen'?'bremsen':r.category==='hu'?'hu':r.category==='kosten'?'kosten':'wartung';serviceModuleSelect(module);serviceResetForms();const set=(id,v)=>{if(serviceEl(id))serviceEl(id).value=v??'';};if(module==='reifen'){serviceTirePageSelect('montage');set('serviceTireEditId',id);set('serviceTireDate',r.date);set('serviceTireKm',r.mileage);set('serviceTireNotes',r.notes);for(const [pos,tireId] of Object.entries(r.tireSlots||{})){const el=document.querySelector(`[data-service-tire-slot="${pos}"]`);if(el&&[...el.options].some(o=>o.value===tireId))el.value=tireId;}}
+    function serviceEdit(id){const r=state.maintenanceEntries.find(x=>x.id===id);if(!r)return;serviceSelectedCarId=r.carId;const module=r.category==='reifen'?'reifen':r.category==='bremsen'?'bremsen':r.category==='hu'?'hu':r.category==='kosten'?'kosten':'wartung';serviceModuleSelect(module);serviceResetForms();const set=(id,v)=>{if(serviceEl(id))serviceEl(id).value=v??'';};if(module==='reifen'){serviceTirePageSelect('montage');set('serviceTireEditId',id);set('serviceTireDate',String(r.date).slice(0,10));set('serviceTireKm',r.mileage);set('serviceTireNotes',r.notes);serviceRenderTireSlots();}
       else if(module==='bremsen'){set('serviceBrakeEditId',id);set('serviceBrakeDate',r.date);set('serviceBrakeKm',r.mileage);set('serviceBrakeNotes',r.notes);for(const c of r.brakeChanges||[]){serviceEl('serviceBrake'+c.pos+'Disc').checked=!!c.disc;serviceEl('serviceBrake'+c.pos+'Pad').checked=!!c.pad;}}
       else if(module==='hu'){set('serviceHuEditId',id);set('serviceHuDate',r.date);set('serviceHuKm',r.mileage);set('serviceHuResult',r.huResult);set('serviceHuNextDate',r.nextDate);set('serviceHuLeadDays',r.leadDays);set('serviceHuNotes',r.notes);serviceEl('serviceHuRemind').checked=r.remind!==false;}
       else if(module==='kosten'){set('serviceCostEditId',id);set('serviceCostDate',r.date);set('serviceCostType',r.costType);set('serviceCostTitle',r.title);set('serviceCostAmount',r.totalCost);set('serviceCostNotes',r.notes);servicePendingPhotos=[...(r.photos||[])];serviceRenderPhotoPreview();}
@@ -5577,7 +5770,20 @@ function mapOverpassFuelStation(item) {
       document.querySelector(`[data-service-module="${module}"] form`)?.scrollIntoView({behavior:'smooth',block:'start'});}
     async function serviceHistoryClick(event){const edit=event.target.closest('[data-service-edit]');if(edit)return serviceEdit(edit.dataset.serviceEdit);const del=event.target.closest('[data-service-delete]');if(!del)return;if(!confirm('Eintrag endgültig löschen?'))return;try{await deleteRecord('maintenanceEntries',del.dataset.serviceDelete);showToast('Eintrag gelöscht.','success');renderService();}catch(e){showToast('Löschen fehlgeschlagen: '+e.message,'error');}}
     function serviceExportPdf(){const car=state.cars.find(c=>c.id===serviceSelectedCarId);if(!car)return showToast('Bitte Fahrzeug auswählen.','error');const rows=serviceRows().sort((a,b)=>String(a.date).localeCompare(String(b.date)));if(!rows.length)return showToast('Noch keine Einträge vorhanden.','error');const pdf=new LocalReceiptPDF();let y=18;const line=(txt,bold=false)=>{pdf.setFont('helvetica',bold?'bold':'normal').setFontSize(bold?11:9);for(const part of pdf.splitTextToSize(String(txt),175)){if(y>272){pdf.addPage();y=18;}pdf.text(part,17,y);y+=5;}};line('VERBRAUCH ZUHAUSE - FAHRZEUG-SERVICEHEFT',true);line(car.name+' · '+(car.plate||'ohne Kennzeichen'));y+=5;for(const r of rows){if(y>245){pdf.addPage();y=18;}line(serviceDate(r.date)+' · '+(r.mileage==null?'':serviceNum(r.mileage)+' km · ')+(SERVICE_CATEGORIES[r.category]||'Wartung'),true);line(r.title||'');for(const t of r.tasks||[])line('  - '+t);if(r.category==='reifen'&&r.tireSlots)for(const [pos,id] of Object.entries(r.tireSlots))line('  '+pos+': Reifen '+((r.tireInventory||[]).find(t=>t.id===id)?.number||id));if(r.category==='bremsen')for(const c of r.brakeChanges||[])line('  '+c.pos+': '+[c.disc?'Scheibe':'',c.pad?'Belag':''].filter(Boolean).join(' + '));if(r.notes)line('Notiz: '+r.notes);if(r.nextDate||r.nextMileage!=null)line('Nächste Fälligkeit: '+(r.nextDate||'')+' / '+(r.nextMileage??'')+' km');if(r.totalCost)line('Kosten: '+serviceMoney(r.totalCost));if((r.photos||[]).length)line('Rechnungsfotos: '+r.photos.length+' in der App hinterlegt');y+=4;}line('ERFASSTE GESAMTKOSTEN: '+serviceMoney(rows.reduce((a,r)=>a+Number(r.totalCost||0),0)),true);pdf.save('Serviceheft_'+String(car.plate||car.name).replace(/[^a-z0-9_-]/gi,'_')+'.pdf');}
-    function initService(){serviceEl('serviceBrakeChecks').innerHTML=Object.entries(SERVICE_POS).map(([pos,label])=>`<div class="service-slot"><strong>${label} (${pos})</strong><label class="service-inline-check"><input id="serviceBrake${pos}Disc" type="checkbox" /> Bremsscheibe erneuert</label><label class="service-inline-check"><input id="serviceBrake${pos}Pad" type="checkbox" /> Bremsbelag erneuert</label></div>`).join('');serviceEl('serviceWorkChecks').innerHTML=SERVICE_TASKS.map(t=>`<label class="service-check"><input type="checkbox" data-service-work-check value="${escapeHtml(t)}" /> ${escapeHtml(t)}</label>`).join('');const historyBlock=document.createElement('div');historyBlock.id='serviceModuleHistory';historyBlock.innerHTML='<h3 style="margin:24px 0 12px">Verlauf im gewählten Bereich</h3><div id="serviceFilteredHistory" class="list-stack"></div>';serviceEl('serviceModule').closest('section').appendChild(historyBlock);serviceResetForms();serviceEl('serviceModule').addEventListener('change',e=>{if(e.target.value==='reifen')serviceTirePageSelect('montage');serviceModuleSelect(e.target.value);});document.querySelectorAll('[data-service-tire-page-button]').forEach(btn=>btn.addEventListener('click',()=>serviceTirePageSelect(btn.dataset.serviceTirePageButton)));serviceTirePageSelect('montage');serviceEl('serviceCarSelect').addEventListener('change',e=>{serviceSelectedCarId=e.target.value;serviceResetForms();renderService();});for(const [id,fn,edit] of [['serviceTireForm',serviceTirePayload,'serviceTireEditId'],['serviceBrakeForm',serviceBrakePayload,'serviceBrakeEditId'],['serviceHuForm',serviceHuPayload,'serviceHuEditId'],['serviceWorkForm',serviceWorkPayload,'serviceWorkEditId'],['serviceCostForm',serviceCostPayload,'serviceCostEditId']])serviceEl(id).addEventListener('submit',e=>serviceSubmit(e,fn,edit));serviceEl('serviceTireForm').addEventListener('reset',()=>setTimeout(serviceRenderTireSlots,0));serviceEl('serviceTireCreateForm').addEventListener('submit',serviceCreateTire);serviceEl('serviceTireInventory').addEventListener('click',serviceRetireTire);serviceEl('serviceCostForm').addEventListener('reset',()=>{servicePendingPhotos=[];serviceRenderPhotoPreview();});serviceEl('serviceCostPhotos').addEventListener('change',serviceAddPhotos);serviceEl('servicePhotoPreview').addEventListener('click',e=>{const b=e.target.closest('[data-service-remove-photo]');if(!b)return;servicePendingPhotos.splice(Number(b.dataset.serviceRemovePhoto),1);serviceRenderPhotoPreview();});for(const id of ['serviceHistory','serviceFilteredHistory'])serviceEl(id).addEventListener('click',serviceHistoryClick);serviceEl('serviceExportPdf').addEventListener('click',serviceExportPdf);serviceEl('serviceCostTypeForm').addEventListener('submit',async e=>{e.preventDefault();const type=serviceEl('serviceNewCostType').value.trim();if(!type)return;if(serviceCostTypes().some(t=>t.toLowerCase()===type.toLowerCase()))return showToast('Kostenart bereits vorhanden.','error');state.settings.serviceCostTypes=[...(state.settings.serviceCostTypes||[]),type];try{if(state.firebaseEnabled)await saveSettingsToFirestore();else persistLocalSnapshot();serviceEl('serviceNewCostType').value='';renderService();showToast('Kostenart gespeichert.','success');}catch(err){showToast('Kostenart nicht gespeichert: '+err.message,'error');}});serviceEl('serviceCostTypesList').addEventListener('click',async e=>{const b=e.target.closest('[data-service-remove-type]');if(!b)return;state.settings.serviceCostTypes=(state.settings.serviceCostTypes||[]).filter(t=>t!==b.dataset.serviceRemoveType);try{if(state.firebaseEnabled)await saveSettingsToFirestore();else persistLocalSnapshot();renderService();}catch(err){showToast(err.message,'error');}});serviceModuleSelect('reifen');}
+    function initService(){serviceEl('serviceBrakeChecks').innerHTML=Object.entries(SERVICE_POS).map(([pos,label])=>`<div class="service-slot"><strong>${label} (${pos})</strong><label class="service-inline-check"><input id="serviceBrake${pos}Disc" type="checkbox" /> Bremsscheibe erneuert</label><label class="service-inline-check"><input id="serviceBrake${pos}Pad" type="checkbox" /> Bremsbelag erneuert</label></div>`).join('');serviceEl('serviceWorkChecks').innerHTML=SERVICE_TASKS.map(t=>`<label class="service-check"><input type="checkbox" data-service-work-check value="${escapeHtml(t)}" /> ${escapeHtml(t)}</label>`).join('');const historyBlock=document.createElement('div');historyBlock.id='serviceModuleHistory';historyBlock.innerHTML='<h3 style="margin:24px 0 12px">Verlauf im gewählten Bereich</h3><div id="serviceFilteredHistory" class="list-stack"></div>';serviceEl('serviceModule').closest('section').appendChild(historyBlock);serviceResetForms();serviceEl('serviceModule').addEventListener('change',e=>{if(e.target.value==='reifen')serviceTirePageSelect('montage');serviceModuleSelect(e.target.value);});document.querySelectorAll('[data-service-tire-page-button]').forEach(btn=>btn.addEventListener('click',()=>serviceTirePageSelect(btn.dataset.serviceTirePageButton)));serviceTirePageSelect('montage');serviceEl('serviceCarSelect').addEventListener('change',e=>{serviceSelectedCarId=e.target.value;serviceResetForms();renderService();});for(const [id,fn,edit] of [['serviceTireForm',serviceTirePayload,'serviceTireEditId'],['serviceBrakeForm',serviceBrakePayload,'serviceBrakeEditId'],['serviceHuForm',serviceHuPayload,'serviceHuEditId'],['serviceWorkForm',serviceWorkPayload,'serviceWorkEditId'],['serviceCostForm',serviceCostPayload,'serviceCostEditId']])serviceEl(id).addEventListener('submit',e=>serviceSubmit(e,fn,edit));
+      serviceEl('serviceTireSlots').addEventListener('change', e => { e.currentTarget.dataset.dirty = '1'; });
+      serviceEl('serviceTireForm').addEventListener('reset', () => {
+        delete serviceEl('serviceTireSlots').dataset.dirty;
+        serviceEl('serviceTireEditId').value = '';
+        setTimeout(() => {
+          if (serviceEl('serviceTireEditId').value) return;
+          serviceEl('serviceTireKm').value = serviceKnownKm(serviceSelectedCarId) ?? '';
+          serviceEl('serviceTireDate').value = serviceToday();
+          serviceRenderTireSlots();
+        }, 0);
+      });
+      serviceEl('serviceTireInventory').addEventListener('click',serviceDeleteTire);
+      serviceEl('serviceTireCreateForm').addEventListener('submit',serviceCreateTire);serviceEl('serviceTireInventory').addEventListener('click',serviceRetireTire);serviceEl('serviceCostForm').addEventListener('reset',()=>{servicePendingPhotos=[];serviceRenderPhotoPreview();});serviceEl('serviceCostPhotos').addEventListener('change',serviceAddPhotos);serviceEl('servicePhotoPreview').addEventListener('click',e=>{const b=e.target.closest('[data-service-remove-photo]');if(!b)return;servicePendingPhotos.splice(Number(b.dataset.serviceRemovePhoto),1);serviceRenderPhotoPreview();});for(const id of ['serviceHistory','serviceFilteredHistory'])serviceEl(id).addEventListener('click',serviceHistoryClick);serviceEl('serviceExportPdf').addEventListener('click',serviceExportPdf);serviceEl('serviceCostTypeForm').addEventListener('submit',async e=>{e.preventDefault();const type=serviceEl('serviceNewCostType').value.trim();if(!type)return;if(serviceCostTypes().some(t=>t.toLowerCase()===type.toLowerCase()))return showToast('Kostenart bereits vorhanden.','error');state.settings.serviceCostTypes=[...(state.settings.serviceCostTypes||[]),type];try{if(state.firebaseEnabled)await saveSettingsToFirestore();else persistLocalSnapshot();serviceEl('serviceNewCostType').value='';renderService();showToast('Kostenart gespeichert.','success');}catch(err){showToast('Kostenart nicht gespeichert: '+err.message,'error');}});serviceEl('serviceCostTypesList').addEventListener('click',async e=>{const b=e.target.closest('[data-service-remove-type]');if(!b)return;state.settings.serviceCostTypes=(state.settings.serviceCostTypes||[]).filter(t=>t!==b.dataset.serviceRemoveType);try{if(state.firebaseEnabled)await saveSettingsToFirestore();else persistLocalSnapshot();renderService();}catch(err){showToast(err.message,'error');}});serviceModuleSelect('reifen');}
 
     const insuranceKey = (home = state.householdId) => 'verbrauch-insurance-v1:' + home;
     const sharedInsuranceKey = home => insuranceKey(home) + ':shared';
@@ -9335,7 +9541,7 @@ async function updateRecord(kind, id, payload) {
       const btn=els.exportBackupBtn;
       if(btn){btn.disabled=true;btn.textContent='Sicherung wird erstellt …';}
       try{
-        const payload={format:'verbrauch-zuhause-backup',schemaVersion:2,appVersion:'v197',exportedAt:new Date().toISOString(),householdId:state.householdId||null,source:state.firebaseEnabled?'firestore':'local',collections:{},settings:null,bagSizes:structuredClone(state.bagSizes),localPreferences:{theme:document.documentElement.dataset.theme||'dark',lastBagSize:localStorage.getItem(LOCAL_KEYS.lastBagSize),insurance:insuranceData()}};
+        const payload={format:'verbrauch-zuhause-backup',schemaVersion:2,appVersion:'v198',exportedAt:new Date().toISOString(),householdId:state.householdId||null,source:state.firebaseEnabled?'firestore':'local',collections:{},settings:null,bagSizes:structuredClone(state.bagSizes),localPreferences:{theme:document.documentElement.dataset.theme||'dark',lastBagSize:localStorage.getItem(LOCAL_KEYS.lastBagSize),insurance:insuranceData()}};
         if(state.firebaseEnabled){
           if(!state.db)throw new Error('Firestore-Verbindung nicht bereit.');
           for(const key of BACKUP_COLLECTIONS_V94){const result=await getDocs(collection(state.db,`${householdBasePath()}/${key}`));payload.collections[key]=result.docs.map(mapFirestoreDoc);}
